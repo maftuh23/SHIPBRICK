@@ -77,15 +77,21 @@ jobs:
           fi
 
       - name: Publish to VS Code Marketplace (if VSCE_PAT secret is set)
-        if: ${{ secrets.VSCE_PAT != '' }}
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
-          pnpm exec vsce publish --packagePath "${{ steps.pkg.outputs.vsix_file }}" --pat "$VSCE_PAT"
+          if [ -n "$VSCE_PAT" ]; then
+            pnpm exec vsce publish --packagePath "${{ steps.pkg.outputs.vsix_file }}" --pat "$VSCE_PAT"
+          else
+            echo "VSCE_PAT secret is not configured — skipping VS Code Marketplace publish."
+          fi
 
       - name: Publish to Open VSX Registry for Cursor / Windsurf / VSCodium (if OVSX_PAT secret is set)
-        if: ${{ secrets.OVSX_PAT != '' }}
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          npx --yes ovsx publish "${{ steps.pkg.outputs.vsix_file }}" -p "$OVSX_PAT"
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx publish "${{ steps.pkg.outputs.vsix_file }}" -p "$OVSX_PAT"
+          else
+            echo "OVSX_PAT secret is not configured — skipping Open VSX publish."
+          fi
