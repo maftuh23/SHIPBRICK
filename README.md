@@ -2,6 +2,10 @@
 
 > 🇮🇩 **Bahasa Indonesia (Default)** | 🇬🇧 [English Version (README.en.md)](README.en.md)
 
+[![Lihat Screenshot Demo](https://img.shields.io/badge/📸_Lihat_Screenshot_Demo-Buka_Galeri-FFE500?style=for-the-badge&logoColor=111111&labelColor=111111)](docs/DEMO.id.md)
+[![VS Code Marketplace](https://img.shields.io/badge/VS_Code_Marketplace-MaftuhIchsan.shipbrick--vscode-4CC9F0?style=for-the-badge&logo=visualstudiocode&logoColor=white&labelColor=111111)](https://marketplace.visualstudio.com/items?itemName=MaftuhIchsan.shipbrick-vscode)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-42E695?style=for-the-badge&labelColor=111111)](LICENSE)
+
 Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemagic**) untuk **Flutter, Kotlin, dan Java**, dirancang untuk mengotomatisasi build, code signing, dan publish ke **Google Play Store (Android)** serta **Apple App Store / TestFlight (iOS)** melalui **GitLab CI/CD + Fastlane**, lengkap dengan **Publish Step-by-Step 6 Tahap**, **Auto-Deteksi Folder Project**, pilihan bahasa **ID / EN** di UI, serta **Device Lab (Emulator Android RAM Ringan di Browser)**.
 
 ---

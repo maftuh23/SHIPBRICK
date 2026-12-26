@@ -2,6 +2,10 @@
 
 > 🇮🇩 [Bahasa Indonesia (Default)](README.md) | 🇬🇧 **English Version**
 
+[![View Screenshot Demo](https://img.shields.io/badge/📸_View_Screenshot_Demo-Open_Gallery-FFE500?style=for-the-badge&logoColor=111111&labelColor=111111)](docs/DEMO.md)
+[![VS Code Marketplace](https://img.shields.io/badge/VS_Code_Marketplace-MaftuhIchsan.shipbrick--vscode-4CC9F0?style=for-the-badge&logo=visualstudiocode&logoColor=white&labelColor=111111)](https://marketplace.visualstudio.com/items?itemName=MaftuhIchsan.shipbrick-vscode)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-42E695?style=for-the-badge&labelColor=111111)](LICENSE)
+
 Self-hosted **Neobrutalist** Mobile CI/CD platform (a **Codemagic** alternative) for **Flutter, Kotlin, and Java**, designed to automate building, code signing, and publishing to **Google Play Store (Android)** and **Apple App Store / TestFlight (iOS)** via **GitLab CI/CD + Fastlane**, complete with a **6-Step Guided Publish Wizard**, **Local Folder Auto-Detection**, built-in **ID (default) / EN** UI switcher, and a **Lightweight-RAM Browser Android Device Lab**.
 
 ---
