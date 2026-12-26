@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   build-and-publish:
@@ -73,17 +74,17 @@ jobs:
           else
             gh release create "$TAG" "$VSIX" \
               --title "SHIPBRICK VS Code Extension v${{ steps.pkg.outputs.version }}" \
-              --notes "Download \`${VSIX}\` and install via \`code --install-extension ${VSIX}\`. Keep your local SHIPBRICK server running (\`docker compose up -d\`), then click the SHIPBRICK icon in the VS Code Activity Bar!"
+              --notes "Download \`${VSIX}\` and install via \`code --install-extension ${VSIX}\`, or install directly from VS Code Marketplace (\`MaftuhIchsan.shipbrick-vscode\`)."
           fi
 
-      - name: Publish to VS Code Marketplace (if VSCE_PAT secret is set)
+      - name: Publish to VS Code Marketplace via OIDC Trusted Publishing
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           if [ -n "$VSCE_PAT" ]; then
-            pnpm exec vsce publish --packagePath "${{ steps.pkg.outputs.vsix_file }}" --pat "$VSCE_PAT"
+            npx --yes @vscode/vsce@latest publish --packagePath "${{ steps.pkg.outputs.vsix_file }}" --pat "$VSCE_PAT" --skip-duplicate
           else
-            echo "VSCE_PAT secret is not configured — skipping VS Code Marketplace publish."
+            npx --yes @vscode/vsce@latest publish --packagePath "${{ steps.pkg.outputs.vsix_file }}" --oidc --skip-duplicate
           fi
 
       - name: Publish to Open VSX Registry for Cursor / Windsurf / VSCodium (if OVSX_PAT secret is set)
@@ -91,7 +92,7 @@ jobs:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           if [ -n "$OVSX_PAT" ]; then
-            npx --yes ovsx publish "${{ steps.pkg.outputs.vsix_file }}" -p "$OVSX_PAT"
+            npx --yes ovsx publish "${{ steps.pkg.outputs.vsix_file }}" -p "$OVSX_PAT" --skip-duplicate
           else
             echo "OVSX_PAT secret is not configured — skipping Open VSX publish."
           fi
