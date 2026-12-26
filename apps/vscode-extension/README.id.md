@@ -2,46 +2,49 @@
 
 > 🇮🇩 **Bahasa Indonesia** | 🇬🇧 [English Version (README.md)](README.md)
 
-Ekstensi VS Code resmi untuk **SHIPBRICK** agar Anda bisa:
-- Memantau status **Server SHIPBRICK** secara real-time di Status Bar & Sidebar (otomatis memperingatkan jika server belum aktif).
-- Menyalakan / menghentikan / mereset **Emulator Android ReDroid** langsung dari VS Code.
-- **Menampilkan layar Emulator Android langsung di samping editor kode Dart (`ViewColumn.Beside`)** tanpa harus bolak-balik membuka browser.
-- **Auto-connect ADB (`127.0.0.1:15555`)** dan menjalankan **`flutter run` dengan Hot Reload penuh** dalam 1 klik.
-- Mengirim **auto-heartbeat** ke server agar **Auto-Sleep** tidak mematikan emulator saat Anda sedang coding di VS Code.
-- Upload & install file `.apk` langsung dari VS Code.
-- **UI Dwibahasa (`EN` default / `ID`)** dengan tombol ganti bahasa 1-klik di Sidebar & Panel Emulator.
+**Publisher**: `MaftuhIchsan` (**Maftuh Ichsan**)
+
+Jalankan aplikasi Flutter ke Emulator Android ringan SHIPBRICK dengan **Hot Reload penuh** dan **lihat layar Android langsung di samping kode Dart di VS Code** — tanpa bolak-balik membuka browser!
+
+![Demo Ekstensi VS Code SHIPBRICK — Editor Flutter & Emulator Android Side-by-Side](media/vscode-demo.png)
 
 ---
 
-## Prasyarat Wajib
-1. **Server SHIPBRICK harus aktif** (Docker Compose atau lokal):
-   ```bash
-   docker compose up -d
-   # atau secara lokal:
-   cd apps/api && pnpm dev
-   ```
-2. **Android `adb`** tersedia di `PATH` atau `$ANDROID_HOME/platform-tools/adb` (atau atur path kustom lewat `shipbrick.adbPath`).
-3. **Flutter SDK** terinstal untuk tombol 1-klik `Run Flutter`.
+## Demo Penggunaan Langkah demi Langkah
+
+### 1. Pastikan Server SHIPBRICK Aktif (Wajib)
+```bash
+docker compose up -d
+# atau secara lokal:
+cd apps/api && pnpm dev
+```
+Pantau Status Bar kanan bawah VS Code:
+- `ShipBrick: Server Offline` → Server belum aktif (klik untuk menyalin perintah start atau cek ulang).
+- `ShipBrick: Online (Idle)` → Server aktif dan siap!
+
+### 2. Nyalakan Emulator & Buka Langsung di VS Code
+1. Klik ikon **SHIPBRICK** di Activity Bar kiri.
+2. Klik **Start Android** lalu **Buka Layar Emulator di VS Code** — layar Android tampil tepat di samping editor kode Anda.
+
+### 3. Hubungkan ADB & Jalankan Flutter Hot Reload
+1. Buka folder project Flutter Anda di VS Code.
+2. Klik **Connect ADB** (otomatis `adb connect 127.0.0.1:15555`) hingga Status Bar menunjukkan **`ShipBrick: ADB Ready (127.0.0.1:15555)`**.
+3. Klik **Run Flutter (Hot Reload)** (atau tekan **`F5`** dan pilih device `127.0.0.1:15555`).
+4. Simpan perubahan kode Dart (`Cmd/Ctrl + S`) dan lihat hasil Hot Reload langsung di panel VS Code!
 
 ---
 
-## Cara Menjalankan di Mode Development
-1. Install dependensi dan compile:
-   ```bash
-   cd apps/vscode-extension
-   pnpm install
-   pnpm run compile
-   ```
-2. Buka folder `apps/vscode-extension` di VS Code lalu tekan **`F5`**.
-3. Klik ikon **SHIPBRICK** di Activity Bar kiri.
+## Cara Install
+### Opsi A — Download `.vsix` Langsung dari GitHub Releases (Tercepat)
+Unduh `shipbrick-vscode-*.vsix` di [GitHub Releases](https://github.com/maftuh23/SHIPBRICK/releases), lalu jalankan:
+```bash
+code --install-extension shipbrick-vscode-1.0.0.vsix
+```
 
----
-
-## Cara Build & Install Permanen ke VS Code (`.vsix`)
+### Opsi B — Build dari Source
 ```bash
 cd apps/vscode-extension
-pnpm install
-pnpm run package
+pnpm install && pnpm run package
 code --install-extension shipbrick-vscode-1.0.0.vsix
 ```
 
@@ -49,4 +52,4 @@ code --install-extension shipbrick-vscode-1.0.0.vsix
 
 ## Lisensi
 
-Dilisensikan di bawah **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`PolyForm-Noncommercial-1.0.0`). Gratis untuk penggunaan pribadi, belajar, dan non-komersial. Dilarang diperjualbelikan atau dipakai secara komersial tanpa izin tertulis dari `maftuh23`.
+Dilisensikan di bawah **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`PolyForm-Noncommercial-1.0.0`). Gratis untuk penggunaan pribadi, belajar, dan non-komersial. Dilarang diperjualbelikan atau dipakai secara komersial tanpa izin tertulis dari **Maftuh Ichsan (`MaftuhIchsan`)**.

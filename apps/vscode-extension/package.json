@@ -3,8 +3,21 @@
   "displayName": "SHIPBRICK — Flutter Device Lab & Emulator",
   "description": "Connect Flutter projects to the SHIPBRICK Android Emulator directly inside VS Code (live server health check, auto-connect ADB, Hot Reload, and side-by-side emulator screen without switching to a browser).",
   "version": "1.0.0",
-  "publisher": "shipbrick",
+  "publisher": "MaftuhIchsan",
+  "author": {
+    "name": "Maftuh Ichsan (MaftuhIchsan)",
+    "url": "https://github.com/maftuh23"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#FFE500",
+    "theme": "light"
+  },
   "license": "PolyForm-Noncommercial-1.0.0",
+  "homepage": "https://github.com/maftuh23/SHIPBRICK#readme",
+  "bugs": {
+    "url": "https://github.com/maftuh23/SHIPBRICK/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/maftuh23/SHIPBRICK"

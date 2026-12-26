@@ -109,6 +109,8 @@ docker compose down -v   # Resets all PostgreSQL data
 
 ## Flutter Hot Reload & VS Code Extension (View Emulator Inside VS Code)
 
+![SHIPBRICK VS Code Extension Demo — Flutter Hot Reload & Side-by-Side Android Emulator](docs/assets/vscode-demo.png)
+
 Keep your SHIPBRICK server running (`docker compose up -d` or `pnpm dev`), then:
 
 ```bash
@@ -116,13 +118,13 @@ Keep your SHIPBRICK server running (`docker compose up -d` or `pnpm dev`), then:
 adb connect 127.0.0.1:15555
 flutter run -d 127.0.0.1:15555
 
-# 2. (Recommended) Install the SHIPBRICK VS Code Extension to view the emulator beside your code
-cd apps/vscode-extension
-pnpm install && pnpm run package
-code --install-extension shipbrick-vscode-*.vsix
+# 2. (Recommended) Install the SHIPBRICK VS Code Extension (Publisher: MaftuhIchsan)
+# Download the ready-to-use .vsix from GitHub Releases:
+# https://github.com/maftuh23/SHIPBRICK/releases
+code --install-extension shipbrick-vscode-1.0.0.vsix
 ```
 
-See [apps/vscode-extension/README.md](apps/vscode-extension/README.md) for full extension documentation.
+See [apps/vscode-extension/README.md](apps/vscode-extension/README.md) for the full demo walkthrough and Marketplace auto-publish guide.
 
 ---
 

@@ -1,0 +1,91 @@
+name: Publish SHIPBRICK VS Code Extension
+
+on:
+  push:
+    tags:
+      - "vscode-v*"
+  workflow_dispatch:
+    inputs:
+      create_github_release:
+        description: "Upload .vsix to GitHub Releases"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/vscode-extension
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/vscode-extension/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Compile & Typecheck
+        run: |
+          pnpm run compile
+          pnpm run typecheck
+
+      - name: Package .vsix
+        id: pkg
+        run: |
+          pnpm run package
+          VSIX_FILE=$(ls -1 shipbrick-vscode-*.vsix | head -n 1)
+          VERSION=$(node -p "require('./package.json').version")
+          echo "vsix_file=${VSIX_FILE}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload .vsix build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipbrick-vscode-${{ steps.pkg.outputs.version }}
+          path: apps/vscode-extension/${{ steps.pkg.outputs.vsix_file }}
+
+      - name: Publish GitHub Release (.vsix)
+        if: startsWith(github.ref, 'refs/tags/vscode-v') || inputs.create_github_release == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="vscode-v${{ steps.pkg.outputs.version }}"
+          VSIX="${{ steps.pkg.outputs.vsix_file }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$VSIX" --clobber
+          else
+            gh release create "$TAG" "$VSIX" \
+              --title "SHIPBRICK VS Code Extension v${{ steps.pkg.outputs.version }}" \
+              --notes "Download \`${VSIX}\` and install via \`code --install-extension ${VSIX}\`. Keep your local SHIPBRICK server running (\`docker compose up -d\`), then click the SHIPBRICK icon in the VS Code Activity Bar!"
+          fi
+
+      - name: Publish to VS Code Marketplace (if VSCE_PAT secret is set)
+        if: ${{ secrets.VSCE_PAT != '' }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          pnpm exec vsce publish --packagePath "${{ steps.pkg.outputs.vsix_file }}" --pat "$VSCE_PAT"
+
+      - name: Publish to Open VSX Registry for Cursor / Windsurf / VSCodium (if OVSX_PAT secret is set)
+        if: ${{ secrets.OVSX_PAT != '' }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          npx --yes ovsx publish "${{ steps.pkg.outputs.vsix_file }}" -p "$OVSX_PAT"

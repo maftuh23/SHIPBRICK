@@ -2,43 +2,59 @@
 
 > 🇬🇧 **English (Default)** | 🇮🇩 [Bahasa Indonesia (README.id.md)](README.id.md)
 
-Official VS Code extension for **SHIPBRICK** that lets you:
-- **Monitor SHIPBRICK Server Health** in real time from the Status Bar & Activity Bar Sidebar (automatically warns you if the SHIPBRICK server is offline).
-- **Start, stop, and reset the lightweight ReDroid Android Emulator** directly inside VS Code.
-- **View & interact with the live Android Emulator screen right beside your Dart/Flutter code (`ViewColumn.Beside`)** without switching back and forth to a browser.
-- **Auto-connect ADB (`127.0.0.1:15555`)** and run **`flutter run` with full Hot Reload** in one click.
-- **Send automatic keep-awake heartbeats** while coding so Auto-Sleep never turns off the emulator mid-session.
-- **Upload & install `.apk` files** directly from VS Code.
-- **Bilingual UI (`EN` default / `ID`)** with a 1-click toggle in both the Sidebar and Emulator Panel.
+**Publisher**: `MaftuhIchsan` (**Maftuh Ichsan**)
+
+Run Flutter apps on SHIPBRICK's lightweight Android Emulator with full **Hot Reload** and **view the live Android screen right beside your Dart code inside VS Code** — without switching back and forth to a browser!
+
+![SHIPBRICK VS Code Extension Demo — Side-by-Side Flutter Editor & Android Emulator](media/vscode-demo.png)
 
 ---
 
-## Prerequisites
-1. **SHIPBRICK server must be running** (Docker Compose or local):
+## Key Features
+- **Live SHIPBRICK Server Health Guard**: Monitors `GET /api/health` in the VS Code Status Bar & Sidebar and clearly warns you if the SHIPBRICK server is offline.
+- **Side-by-Side Android Emulator Inside VS Code (`ViewColumn.Beside`)**: Interact with the live `ws-scrcpy` Android screen right next to `main.dart`.
+- **1-Click ADB Connect & Flutter Hot Reload**: Automatically connects `adb connect 127.0.0.1:15555` and runs `flutter run -d 127.0.0.1:15555` (full Hot Reload, Hot Restart, and DevTools).
+- **Keep-Awake Auto-Heartbeat**: Sends periodic heartbeats while coding so SHIPBRICK's Auto-Sleep never shuts down your emulator mid-session.
+- **Direct `.apk` Upload & Install** + **Bilingual UI (`EN` default / `ID`)**.
+
+---
+
+## Demo Walkthrough (End-to-End Usage)
+
+### 1. Start Your Local SHIPBRICK Server (Required)
+```bash
+docker compose up -d
+# or run backend locally:
+cd apps/api && pnpm dev
+```
+Check the bottom-right Status Bar in VS Code:
+- `$(warning) ShipBrick: Server Offline` → Server is not running yet (click to copy start command / recheck).
+- `$(device-mobile) ShipBrick: Online (Idle)` → Server is healthy and ready!
+
+### 2. Boot the Android Emulator & Open It Inside VS Code
+1. Click the **SHIPBRICK** icon in the left Activity Bar.
+2. Click **Start Android** (waits for Lima VM + ReDroid Android 12 + `ws-scrcpy`).
+3. Click **Open Emulator Inside VS Code** — the live Android screen opens beside your code editor.
+
+### 3. Connect ADB & Run Flutter with Hot Reload
+1. Open your Flutter project folder in VS Code.
+2. Click **Connect ADB** (runs `adb connect 127.0.0.1:15555` automatically).
+   - Status Bar updates to: **`ShipBrick: ADB Ready (127.0.0.1:15555)`**.
+3. Click **Run Flutter (Hot Reload)** (or press **`F5`** and pick device `127.0.0.1:15555`).
+4. Edit any Dart widget, press **`Cmd/Ctrl + S`**, and watch Hot Reload update live inside the VS Code Emulator Panel!
+
+---
+
+## Installation
+
+### Option A — Download `.vsix` Directly from GitHub Releases (Fastest)
+1. Download the latest `shipbrick-vscode-*.vsix` from [GitHub Releases](https://github.com/maftuh23/SHIPBRICK/releases).
+2. Install into VS Code (or Cursor / Windsurf):
    ```bash
-   docker compose up -d
-   # or locally:
-   cd apps/api && pnpm dev
+   code --install-extension shipbrick-vscode-1.0.0.vsix
    ```
-2. **Android `adb`** available in `PATH` or `$ANDROID_HOME/platform-tools/adb` (or set custom path in `shipbrick.adbPath`).
-3. **Flutter SDK** installed for the 1-click `Run Flutter` action.
 
----
-
-## Quick Start (Development Mode — 10 Seconds)
-1. Install dependencies and compile:
-   ```bash
-   cd apps/vscode-extension
-   pnpm install
-   pnpm run compile
-   ```
-2. Open the `apps/vscode-extension` folder in VS Code.
-3. Press **`F5`** to launch the *Extension Development Host*.
-4. Click the **SHIPBRICK** icon in the left Activity Bar (or click the **ShipBrick** indicator in the bottom-right Status Bar).
-
----
-
-## Build & Install Permanently in VS Code (`.vsix`)
+### Option B — Build from Source
 ```bash
 cd apps/vscode-extension
 pnpm install
@@ -46,10 +62,8 @@ pnpm run package
 code --install-extension shipbrick-vscode-1.0.0.vsix
 ```
 
-Once installed, open your Flutter project in VS Code:
-1. Verify the bottom-right Status Bar shows **`ShipBrick: Online`** (or **`ADB Ready`**).
-2. Click the **SHIPBRICK** icon in the Activity Bar -> **Start Android** -> **Open Emulator Inside VS Code**.
-3. Click **Connect ADB**, then **Run Flutter (Hot Reload)** (or press `F5` and choose device `127.0.0.1:15555`).
+### Option C — Development Mode (`F5`)
+Open `apps/vscode-extension` in VS Code and press **`F5`** to launch an *Extension Development Host*.
 
 ---
 
@@ -66,6 +80,14 @@ Once installed, open your Flutter project in VS Code:
 
 ---
 
+## Publishing Online (Maintainer Guide)
+This repository includes `.github/workflows/publish-vscode-extension.yml`:
+1. **GitHub Releases**: Push a tag `vscode-v1.0.0` (or run the workflow manually) — `.vsix` is automatically published to GitHub Releases.
+2. **VS Code Marketplace**: Add `VSCE_PAT` in **GitHub Repo → Settings → Secrets → Actions** (Azure DevOps PAT with `Marketplace -> Manage` scope for publisher `MaftuhIchsan`).
+3. **Open VSX (Cursor / Windsurf / VSCodium)**: Add `OVSX_PAT` in GitHub Secrets.
+
+---
+
 ## License
 
-Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`PolyForm-Noncommercial-1.0.0`). Free for noncommercial, personal, and educational use. Commercial use or resale is prohibited without written permission from `maftuh23`.
+Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`PolyForm-Noncommercial-1.0.0`). Free for noncommercial, personal, and educational use. Commercial use or resale is prohibited without written permission from **Maftuh Ichsan (`MaftuhIchsan`)**.
