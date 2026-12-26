@@ -1,0 +1,129 @@
+# SHIPBRICK — Platform Mobile CI/CD (Flutter, Kotlin, & Java) + Browser Device Lab
+
+> 🇮🇩 **Bahasa Indonesia (Default)** | 🇬🇧 [English Version (README.en.md)](README.en.md)
+
+Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemagic**) untuk **Flutter, Kotlin, dan Java**, dirancang untuk mengotomatisasi build, code signing, dan publish ke **Google Play Store (Android)** serta **Apple App Store / TestFlight (iOS)** melalui **GitLab CI/CD + Fastlane**, lengkap dengan **Publish Step-by-Step 6 Tahap**, **Auto-Deteksi Folder Project**, pilihan bahasa **ID / EN** di UI, serta **Device Lab (Emulator Android RAM Ringan di Browser)**.
+
+---
+
+## Fitur Utama
+
+- **Multi-Stack Mobile CI/CD**: Mendukung **Flutter** (Android + iOS), **Kotlin** (Android Native / KMP), dan **Java** (Android Native Gradle).
+- **Target Store Fleksibel**: Bisa memilih **Play Store & App Store**, **Play Store Saja**, atau **App Store Saja** saat membuat maupun mengubah project.
+- **Auto-Isi dari Folder Project Lokal**: Klik **Pilih Folder Project** untuk otomatis membaca `pubspec.yaml`, `app/build.gradle(.kts)`, `settings.gradle(.kts)`, `AndroidManifest.xml`, `project.pbxproj`, `.fvmrc`, dan `.git/config`.
+- **Alur Publish Step-by-Step 6 Tahap**:
+  1. Target platform, versi, auto-increment `build-number`, track Play Store / iOS TestFlight, & release notes (`id-ID` & `en-US`).
+  2. Validasi Signing (Preflight Gate) untuk `.jks`, Play Service Account JSON, Apple `.p8`, `.p12`, `.mobileprovision`, & koneksi GitLab.
+  3. Konfigurasi SDK, entrypoint, obfuscate, quality gates (`analyze`/`lint`, `test`), & `--dart-define`.
+  4. Inspeksi langsung `.gitlab-ci.yml`, `Fastfile`, `Appfile`, `ExportOptions.plist`, & changelog yang digenerate otomatis.
+  5. Sync GitLab CI Variables + Commit file pipeline + Launch (GitLab CI Live atau Simulation Mode).
+  6. Live Pipeline Monitor real-time via Server-Sent Events (SSE) + daftar artifact `.aab` & `.ipa`.
+- **Signing Vault Terenkripsi AES-256-GCM**: Semua keystore, service account, sertifikat Apple, dan token GitLab disimpan terenkripsi.
+- **Device Lab — Emulator Android RAM Ringan di Browser (`/emulator`)**:
+  - Menjalankan **ReDroid Android 12 ARM64 + `ws-scrcpy`** via **Lima micro-VM** di macOS Apple Silicon (tanpa Android Studio dan tanpa install ADB di host) + proxy stream iframe-safe (`http://localhost:18001`).
+  - **Upload & Install `.apk` langsung dari browser**.
+  - **3 Pengaman Otomatis Anti Storage Bengkak & Hemat RAM**:
+    1. **Mode Ephemeral (`/data` auto-clean)** + tombol **Reset Data & Prune**.
+    2. **Hard Cap Sparse Disk 15 GB** & kebijakan 1 image Android (`redroid/redroid:12.0.0_64only-latest`) + tombol **Hapus VM**.
+    3. **Docker Log Rotation (`max-size=10m`, `max-file=2`)** + **Auto-Sleep Idle Timer** (otomatis mematikan VM agar RAM kembali **0 MB** saat tidak dipakai).
+- **UI Dwibahasa (`ID` Default / `EN`)**: Tombol switch bahasa **ID | EN** langsung di header navigasi.
+
+---
+
+## Tech Stack
+
+- **Frontend**: Next.js 16 (App Router, TypeScript, Turbopack) + Tailwind CSS v4
+- **Backend**: Hono.js (Node.js 22+, TypeScript, Zod validation, SSE real-time logs, HTTP+WS stream proxy)
+- **Database**: PostgreSQL 16 + Drizzle ORM (auto-initialize schema & auto-migrate kolom baru saat startup)
+- **Browser Emulator**: Lima (`vz` ARM64) + ReDroid Android 12 + `ws-scrcpy-web`
+
+---
+
+## Cara Menjalankan Secara Lokal (Tanpa Docker — PostgreSQL Lokal)
+
+### 1. Siapkan PostgreSQL 16 Lokal (macOS / Homebrew)
+
+```bash
+brew install postgresql@16
+brew services start postgresql@16
+
+# Buat role & database shipbrick
+/opt/homebrew/opt/postgresql@16/bin/psql -h localhost -d postgres -c "CREATE ROLE shipbrick WITH LOGIN PASSWORD 'ganti_password_aman';"
+/opt/homebrew/opt/postgresql@16/bin/createdb -h localhost -O shipbrick shipbrick
+/opt/homebrew/opt/postgresql@16/bin/psql -h localhost -d shipbrick -c 'CREATE EXTENSION IF NOT EXISTS "pgcrypto";'
+```
+
+### 2. Konfigurasi Environment (`.env`)
+
+Salin `.env.example` dan sesuaikan secret acak (gunakan `openssl rand -hex 32`):
+
+```bash
+cp .env.example .env
+cp .env.example apps/api/.env
+echo "API_INTERNAL_URL=http://127.0.0.1:4000" > apps/web/.env.local
+```
+
+Pastikan `DATABASE_URL` pada `apps/api/.env` sesuai dengan PostgreSQL lokal Anda:
+```env
+DATABASE_URL=postgresql://shipbrick:ganti_password_aman@localhost:5432/shipbrick
+```
+
+### 3. Install Dependensi & Jalankan
+
+```bash
+# Terminal 1 — Backend API (port 4000)
+cd apps/api
+pnpm install
+pnpm dev
+
+# Terminal 2 — Frontend Web (port 3000)
+cd apps/web
+pnpm install
+pnpm dev
+```
+
+Buka di browser:
+- **Web Dashboard**: `http://localhost:3000`
+- **Device Lab (Browser Android Emulator)**: `http://localhost:3000/emulator` *(opsional, membutuhkan `brew install lima` di macOS)*
+- **Backend API Health**: `http://localhost:4000/api/health`
+
+---
+
+## Cara Menjalankan dengan Docker Compose
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Untuk menghentikan container:
+```bash
+docker compose down      # Data PostgreSQL tetap aman di volume
+docker compose down -v   # Reset seluruh data PostgreSQL
+```
+
+---
+
+## Struktur Project
+
+```text
+shipbrick/
+├── docker-compose.yml
+├── .env.example
+├── README.md                    # Dokumentasi Bahasa Indonesia (Default)
+├── README.en.md                 # English Documentation
+├── infra/
+│   └── emulator/
+│       └── lima-shipbrick-android.yaml  # Konfigurasi micro-VM Lima + 3 Pengaman
+└── apps/
+    ├── api/                     # Hono.js + Drizzle ORM + PostgreSQL + Generators + Emulator Manager
+    │   └── src/
+    │       ├── db/              # schema.ts, index.ts (auto-init & auto-migrate), seed.ts
+    │       ├── lib/             # crypto.ts, flutterInspector.ts, generators.ts, gitlab.ts, simulator.ts, emulatorManager.ts, streamProxy.ts
+    │       └── routes/          # projects.ts, workflows.ts, signing.ts, releases.ts, pipelines.ts, emulator.ts
+    └── web/                     # Next.js 16 + Tailwind CSS v4 (Neobrutalism UI, ID/EN)
+        └── src/
+            ├── app/             # Control Center, Device Lab (/emulator), Publish Wizard, Workflows, Signing Vault, Pipelines, Config, Guide
+            ├── components/      # AppShell (with ID|EN toggle), ProjectHeader, PipelineTerminal, CodeInspector
+            └── lib/             # api.ts, types.ts, i18n.tsx, flutterProjectParser.ts
+```

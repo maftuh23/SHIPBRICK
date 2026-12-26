@@ -1,0 +1,129 @@
+# SHIPBRICK — Mobile CI/CD Platform (Flutter, Kotlin, & Java) + Browser Device Lab
+
+> 🇮🇩 [Bahasa Indonesia (Default)](README.md) | 🇬🇧 **English Version**
+
+Self-hosted **Neobrutalist** Mobile CI/CD platform (a **Codemagic** alternative) for **Flutter, Kotlin, and Java**, designed to automate building, code signing, and publishing to **Google Play Store (Android)** and **Apple App Store / TestFlight (iOS)** via **GitLab CI/CD + Fastlane**, complete with a **6-Step Guided Publish Wizard**, **Local Folder Auto-Detection**, built-in **ID (default) / EN** UI switcher, and a **Lightweight-RAM Browser Android Device Lab**.
+
+---
+
+## Key Features
+
+- **Multi-Stack Mobile CI/CD**: Supports **Flutter** (Android + iOS), **Kotlin** (Android Native / KMP), and **Java** (Android Native Gradle).
+- **Flexible Store Targets**: Choose **Play Store & App Store**, **Play Store Only**, or **App Store Only** per project or per release.
+- **One-Click Local Project Auto-Detection**: Pick a local project root folder to auto-fill app name, version/build number, Android Application ID, iOS Bundle ID, Apple Team ID, SDK version, and GitLab remote from `pubspec.yaml`, `app/build.gradle(.kts)`, `settings.gradle(.kts)`, `AndroidManifest.xml`, `project.pbxproj`, `.fvmrc`, and `.git/config`.
+- **6-Step Zero-Manual Publish Wizard**:
+  1. Target platforms, semantic version & auto-incrementing build number, Play Store track / iOS TestFlight target, and bilingual release notes (`id-ID` & `en-US`).
+  2. Signing Preflight Gate validating `.jks` Keystore, Google Play Service Account JSON, Apple `.p8`, `.p12`, `.mobileprovision`, and GitLab connectivity.
+  3. SDK & quality gate overrides (`analyze`/`lint`, unit tests, obfuscation, `--dart-define`).
+  4. Live inspection of auto-generated `.gitlab-ci.yml`, `Fastfile`, `Appfile`, `ExportOptions.plist`, and changelogs.
+  5. Sync encrypted secrets to GitLab CI Variables, commit pipeline files, and launch (GitLab CI Live or Simulation Mode).
+  6. Real-time Pipeline Monitor via Server-Sent Events (SSE) + `.aab` & `.ipa` artifacts.
+- **AES-256-GCM Encrypted Signing Vault**: All keystores, Play JSON keys, Apple certs/profiles, and GitLab tokens are encrypted at rest.
+- **Browser Device Lab — Lightweight-RAM Android Emulator (`/emulator`)**:
+  - Runs **ReDroid Android 12 ARM64 + `ws-scrcpy`** inside a lightweight **Lima Linux micro-VM** on Apple Silicon macOS (no Android Studio and no host ADB required) with a built-in iframe-safe HTTP+WebSocket stream proxy (`http://localhost:18001`).
+  - **Upload & install `.apk` files directly from the browser**.
+  - **3 Automatic Storage & RAM Safeguards**:
+    1. **Ephemeral Mode (auto-clean `/data`)** + 1-click **Reset Data & Prune**.
+    2. **15 GB Sparse Disk Hard Cap** & single pinned Android image (`redroid/redroid:12.0.0_64only-latest`) + 1-click **Delete VM**.
+    3. **Docker Log Rotation (`max-size=10m`, `max-file=2`)** + **Auto-Sleep Idle Timer** (automatically shuts down the VM so host RAM drops back to **0 MB** when idle).
+- **Bilingual UI (`ID` Default / `EN`)**: Toggle seamlessly between Bahasa Indonesia and English in the top navigation bar.
+
+---
+
+## Tech Stack
+
+- **Frontend**: Next.js 16 (App Router, TypeScript, Turbopack) + Tailwind CSS v4
+- **Backend**: Hono.js (Node.js 22+, TypeScript, Zod validation, SSE real-time logs, HTTP+WS stream proxy)
+- **Database**: PostgreSQL 16 + Drizzle ORM (auto-initializes schema & auto-migrates columns on startup)
+- **Browser Emulator**: Lima (`vz` ARM64) + ReDroid Android 12 + `ws-scrcpy-web`
+
+---
+
+## Running Locally (Without Docker — Local PostgreSQL)
+
+### 1. Set Up Local PostgreSQL 16 (macOS / Homebrew)
+
+```bash
+brew install postgresql@16
+brew services start postgresql@16
+
+# Create shipbrick role and database
+/opt/homebrew/opt/postgresql@16/bin/psql -h localhost -d postgres -c "CREATE ROLE shipbrick WITH LOGIN PASSWORD 'replace_with_strong_password';"
+/opt/homebrew/opt/postgresql@16/bin/createdb -h localhost -O shipbrick shipbrick
+/opt/homebrew/opt/postgresql@16/bin/psql -h localhost -d shipbrick -c 'CREATE EXTENSION IF NOT EXISTS "pgcrypto";'
+```
+
+### 2. Configure Environment Files (`.env`)
+
+Copy `.env.example` and replace secrets with strong random keys (e.g. `openssl rand -hex 32`):
+
+```bash
+cp .env.example .env
+cp .env.example apps/api/.env
+echo "API_INTERNAL_URL=http://127.0.0.1:4000" > apps/web/.env.local
+```
+
+Ensure `DATABASE_URL` in `apps/api/.env` points to your local PostgreSQL instance:
+```env
+DATABASE_URL=postgresql://shipbrick:replace_with_strong_password@localhost:5432/shipbrick
+```
+
+### 3. Install Dependencies & Start Dev Servers
+
+```bash
+# Terminal 1 — Backend API (port 4000)
+cd apps/api
+pnpm install
+pnpm dev
+
+# Terminal 2 — Frontend Web (port 3000)
+cd apps/web
+pnpm install
+pnpm dev
+```
+
+Open in your browser:
+- **Web Dashboard**: `http://localhost:3000`
+- **Device Lab (Browser Android Emulator)**: `http://localhost:3000/emulator` *(optional, requires `brew install lima` on macOS)*
+- **Backend API Health**: `http://localhost:4000/api/health`
+
+---
+
+## Running with Docker Compose
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Stop containers:
+```bash
+docker compose down      # Keeps PostgreSQL volume intact
+docker compose down -v   # Resets all PostgreSQL data
+```
+
+---
+
+## Project Structure
+
+```text
+shipbrick/
+├── docker-compose.yml
+├── .env.example
+├── README.md                    # Indonesian Documentation (Default)
+├── README.en.md                 # English Documentation
+├── infra/
+│   └── emulator/
+│       └── lima-shipbrick-android.yaml  # Lima micro-VM config + 3 Safeguards
+└── apps/
+    ├── api/                     # Hono.js + Drizzle ORM + PostgreSQL + Generators + Emulator Manager
+    │   └── src/
+    │       ├── db/              # schema.ts, index.ts (auto-init & auto-migrate), seed.ts
+    │       ├── lib/             # crypto.ts, flutterInspector.ts, generators.ts, gitlab.ts, simulator.ts, emulatorManager.ts, streamProxy.ts
+    │       └── routes/          # projects.ts, workflows.ts, signing.ts, releases.ts, pipelines.ts, emulator.ts
+    └── web/                     # Next.js 16 + Tailwind CSS v4 (Neobrutalism UI, ID/EN)
+        └── src/
+            ├── app/             # Control Center, Device Lab (/emulator), Publish Wizard, Workflows, Signing Vault, Pipelines, Config, Guide
+            ├── components/      # AppShell (with ID|EN toggle), ProjectHeader, PipelineTerminal, CodeInspector
+            └── lib/             # api.ts, types.ts, i18n.tsx, flutterProjectParser.ts
+```

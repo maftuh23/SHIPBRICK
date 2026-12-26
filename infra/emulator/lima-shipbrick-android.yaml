@@ -1,0 +1,64 @@
+# ==============================================================================
+# ShipBrick Lightweight Android Emulator VM (ARM64 Ubuntu + ReDroid + ws-scrcpy)
+# Dilengkapi 3 Pengaman Otomatis:
+#   1. Hard Cap Sparse Disk (15GiB) + Single Android Image
+#   2. Docker Log Rotation (max-size: 10m, max-file: 2)
+#   3. Ephemeral / Resettable Android /data + Auto-Sleep VM (RAM -> 0 MB saat mati)
+# ==============================================================================
+
+vmType: "vz"
+os: "Linux"
+arch: "aarch64"
+
+images:
+  - location: "https://cloud-images.ubuntu.com/releases/24.04/release/ubuntu-24.04-server-cloudimg-arm64.img"
+    arch: "aarch64"
+
+cpus: 2
+memory: "2.5GiB"
+disk: "15GiB"
+
+mounts: []
+
+portForwards:
+  - guestPort: 8000
+    hostIP: "127.0.0.1"
+    hostPort: 18000
+  - guestPort: 5555
+    hostIP: "127.0.0.1"
+    hostPort: 15555
+
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      export DEBIAN_FRONTEND=noninteractive
+
+      # 1. Install modul kernel binder untuk Android + Docker + ADB (di dalam VM)
+      apt-get update -qq
+      apt-get install -y -qq "linux-modules-extra-$(uname -r)" docker.io android-tools-adb curl
+
+      # Aktifkan dan persist modul binder_linux untuk ReDroid
+      modprobe binder_linux devices="binder,hwbinder,vndbinder" || true
+      echo "binder_linux" > /etc/modules-load.d/redroid.conf
+      echo 'options binder_linux devices="binder,hwbinder,vndbinder"' > /etc/modprobe.d/redroid.conf
+
+      # 2. Pengaman #2: Global Docker Log Rotation agar log tidak membengkak
+      mkdir -p /etc/docker
+      cat <<'EOF' > /etc/docker/daemon.json
+      {
+        "log-driver": "json-file",
+        "log-opts": {
+          "max-size": "10m",
+          "max-file": "2"
+        }
+      }
+      EOF
+
+      systemctl enable docker
+      systemctl restart docker
+
+      # 3. Direktori data ReDroid terisolasi untuk mode ephemeral / reset 1-klik
+      mkdir -p /var/lib/shipbrick-redroid/data
+      chmod 777 /var/lib/shipbrick-redroid/data
