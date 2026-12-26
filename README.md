@@ -22,10 +22,12 @@ Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemag
 - **Device Lab — Emulator Android RAM Ringan di Browser (`/emulator`)**:
   - Menjalankan **ReDroid Android 12 ARM64 + `ws-scrcpy`** via **Lima micro-VM** di macOS Apple Silicon (tanpa Android Studio dan tanpa install ADB di host) + proxy stream iframe-safe (`http://localhost:18001`).
   - **Upload & Install `.apk` langsung dari browser**.
+  - **Flutter Hot Reload via ADB Lokal (`127.0.0.1:15555`)** + **ADB-over-WebSocket tunnel** (`/__shipbrick/adb-tunnel`).
   - **3 Pengaman Otomatis Anti Storage Bengkak & Hemat RAM**:
     1. **Mode Ephemeral (`/data` auto-clean)** + tombol **Reset Data & Prune**.
     2. **Hard Cap Sparse Disk 15 GB** & kebijakan 1 image Android (`redroid/redroid:12.0.0_64only-latest`) + tombol **Hapus VM**.
     3. **Docker Log Rotation (`max-size=10m`, `max-file=2`)** + **Auto-Sleep Idle Timer** (otomatis mematikan VM agar RAM kembali **0 MB** saat tidak dipakai).
+- **VS Code Extension (`apps/vscode-extension`)**: Lihat & kontrol Emulator Android langsung di sebelah kode Dart di VS Code tanpa bolak-balik browser, lengkap dengan pemantau status server SHIPBRICK aktif, 1-klik `adb connect`, `flutter run` Hot Reload, install `.apk`, auto-heartbeat, dan toggle bahasa `EN | ID`.
 - **UI Dwibahasa (`ID` Default / `EN`)**: Tombol switch bahasa **ID | EN** langsung di header navigasi.
 
 ---
@@ -33,9 +35,10 @@ Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemag
 ## Tech Stack
 
 - **Frontend**: Next.js 16 (App Router, TypeScript, Turbopack) + Tailwind CSS v4
-- **Backend**: Hono.js (Node.js 22+, TypeScript, Zod validation, SSE real-time logs, HTTP+WS stream proxy)
+- **Backend**: Hono.js (Node.js 22+, TypeScript, Zod validation, SSE real-time logs, HTTP+WS stream & ADB tunnel proxy)
 - **Database**: PostgreSQL 16 + Drizzle ORM (auto-initialize schema & auto-migrate kolom baru saat startup)
 - **Browser Emulator**: Lima (`vz` ARM64) + ReDroid Android 12 + `ws-scrcpy-web`
+- **Integrasi IDE**: VS Code Extension (`apps/vscode-extension`, tanpa dependensi runtime eksternal)
 
 ---
 
@@ -104,6 +107,25 @@ docker compose down -v   # Reset seluruh data PostgreSQL
 
 ---
 
+## Flutter Hot Reload & VS Code Extension (Lihat Emulator Langsung di VS Code)
+
+Pastikan server SHIPBRICK aktif (`docker compose up -d` atau `pnpm dev`), lalu:
+
+```bash
+# 1. Sambungkan ADB lokal ke port forward ReDroid & jalankan Flutter
+adb connect 127.0.0.1:15555
+flutter run -d 127.0.0.1:15555
+
+# 2. (Rekomendasi) Pasang SHIPBRICK VS Code Extension agar layar emulator tampil langsung di VS Code
+cd apps/vscode-extension
+pnpm install && pnpm run package
+code --install-extension shipbrick-vscode-*.vsix
+```
+
+Lihat panduan lengkap ekstensi di [apps/vscode-extension/README.id.md](apps/vscode-extension/README.id.md) (atau [README.md](apps/vscode-extension/README.md) versi Inggris).
+
+---
+
 ## Struktur Project
 
 ```text
@@ -121,9 +143,20 @@ shipbrick/
     │       ├── db/              # schema.ts, index.ts (auto-init & auto-migrate), seed.ts
     │       ├── lib/             # crypto.ts, flutterInspector.ts, generators.ts, gitlab.ts, simulator.ts, emulatorManager.ts, streamProxy.ts
     │       └── routes/          # projects.ts, workflows.ts, signing.ts, releases.ts, pipelines.ts, emulator.ts
+    ├── vscode-extension/        # Ekstensi VS Code (Cek Server Aktif, Panel Emulator di VS Code, ADB Bridge, Flutter Runner)
+    │   └── src/                 # extension.ts, emulatorPanel.ts, sidebarProvider.ts, shipbrickClient.ts, adbBridge.ts, types.ts
     └── web/                     # Next.js 16 + Tailwind CSS v4 (Neobrutalism UI, ID/EN)
         └── src/
             ├── app/             # Control Center, Device Lab (/emulator), Publish Wizard, Workflows, Signing Vault, Pipelines, Config, Guide
             ├── components/      # AppShell (with ID|EN toggle), ProjectHeader, PipelineTerminal, CodeInspector
             └── lib/             # api.ts, types.ts, i18n.tsx, flutterProjectParser.ts
 ```
+
+---
+
+## Lisensi
+
+SHIPBRICK dilisensikan di bawah **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`). Lihat juga [NOTICE](NOTICE).
+
+- **Diperbolehkan (Gratis)**: Penggunaan pribadi, belajar, riset, proyek hobi, institusi pendidikan, organisasi nirlaba, dan self-hosting non-komersial.
+- **Dilarang**: Menjual, memperjualbelikan ulang, distribusi komersial, atau menyediakan SHIPBRICK sebagai layanan/SaaS berbayar tanpa izin tertulis dari pemilik hak cipta (`maftuh23`).

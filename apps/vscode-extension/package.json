@@ -1,0 +1,185 @@
+{
+  "name": "shipbrick-vscode",
+  "displayName": "SHIPBRICK — Flutter Device Lab & Emulator",
+  "description": "Connect Flutter projects to the SHIPBRICK Android Emulator directly inside VS Code (live server health check, auto-connect ADB, Hot Reload, and side-by-side emulator screen without switching to a browser).",
+  "version": "1.0.0",
+  "publisher": "shipbrick",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maftuh23/SHIPBRICK"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers",
+    "Visualization"
+  ],
+  "keywords": [
+    "flutter",
+    "android",
+    "emulator",
+    "adb",
+    "shipbrick",
+    "scrcpy",
+    "redroid"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "typecheck": "tsc --noEmit",
+    "package": "tsc -p ./ && vsce package --no-dependencies"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "shipbrick",
+          "title": "SHIPBRICK Device Lab",
+          "icon": "media/shipbrick-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "shipbrick": [
+        {
+          "type": "webview",
+          "id": "shipbrick.deviceLabView",
+          "name": "Device Lab & Controls"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "shipbrick.openEmulatorPanel",
+        "title": "Open Android Emulator Panel (Beside Editor)",
+        "category": "ShipBrick",
+        "icon": "$(device-mobile)"
+      },
+      {
+        "command": "shipbrick.checkServer",
+        "title": "Check SHIPBRICK Server Health",
+        "category": "ShipBrick",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "shipbrick.startEmulator",
+        "title": "Start Android Emulator",
+        "category": "ShipBrick",
+        "icon": "$(play)"
+      },
+      {
+        "command": "shipbrick.stopEmulator",
+        "title": "Stop Android Emulator (0 MB RAM)",
+        "category": "ShipBrick",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "shipbrick.resetEmulator",
+        "title": "Reset Emulator Data & Prune Cache",
+        "category": "ShipBrick",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "shipbrick.connectAdb",
+        "title": "Connect ADB to SHIPBRICK Emulator",
+        "category": "ShipBrick",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "shipbrick.disconnectAdb",
+        "title": "Disconnect ADB from SHIPBRICK Emulator",
+        "category": "ShipBrick",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "shipbrick.runFlutter",
+        "title": "Run Flutter Project on SHIPBRICK Device",
+        "category": "ShipBrick",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "shipbrick.installApk",
+        "title": "Install APK to SHIPBRICK Emulator",
+        "category": "ShipBrick",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "shipbrick.openDashboard",
+        "title": "Open SHIPBRICK Web Dashboard",
+        "category": "ShipBrick",
+        "icon": "$(globe)"
+      }
+    ],
+    "configuration": {
+      "title": "SHIPBRICK Device Lab",
+      "properties": {
+        "shipbrick.language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "id"
+          ],
+          "default": "en",
+          "description": "Display language for SHIPBRICK Device Lab extension UI (English default or Bahasa Indonesia)."
+        },
+        "shipbrick.apiUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:4000",
+          "description": "SHIPBRICK Backend API URL (e.g. http://127.0.0.1:4000)."
+        },
+        "shipbrick.webUrl": {
+          "type": "string",
+          "default": "http://localhost:3000",
+          "description": "SHIPBRICK Web Dashboard URL (e.g. http://localhost:3000)."
+        },
+        "shipbrick.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Bearer token if SHIPBRICK_API_TOKEN is enabled on the server."
+        },
+        "shipbrick.adbPath": {
+          "type": "string",
+          "default": "",
+          "description": "Custom path to the adb binary. Leave empty to auto-detect from PATH / ANDROID_HOME."
+        },
+        "shipbrick.connectionMode": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "tunnel"
+          ],
+          "default": "direct",
+          "description": "'direct' connects directly to 127.0.0.1:15555 (local Docker/Lima). 'tunnel' uses the WebSocket ADB tunnel at /__shipbrick/adb-tunnel."
+        },
+        "shipbrick.localTunnelPort": {
+          "type": "number",
+          "default": 15555,
+          "description": "Local TCP port for ADB tunnel mode (default: 15555)."
+        },
+        "shipbrick.autoConnectAdb": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically run 'adb connect' when the Android emulator is detected as running."
+        },
+        "shipbrick.autoHeartbeat": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically send keep-awake heartbeats to SHIPBRICK while the panel or ADB session is active."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "typescript": "^5.7.3"
+  }
+}

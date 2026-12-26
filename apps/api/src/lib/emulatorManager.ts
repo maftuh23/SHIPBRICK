@@ -1,5 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -16,6 +17,8 @@ export const SCRCPY_IMAGES = [
 ];
 export const STREAM_PORT = 18001;
 export const ADB_PORT = 5555;
+export const HOST_ADB_PORT = 15555;
+export const HOST_ADB_ENDPOINT = `127.0.0.1:${HOST_ADB_PORT}`;
 export const DISK_CAP_GB = 15;
 export const RAM_CAP_GB = 2.5;
 
@@ -37,6 +40,11 @@ export interface EmulatorStatus {
   androidRunning: boolean;
   scrcpyRunning: boolean;
   adbConnected: boolean;
+  adbHostPort: number;
+  adbEndpoint: string;
+  hostAdbReachable: boolean;
+  adbTunnelUrl: string;
+  flutterConnectCommand: string;
   streamUrl: string;
   operationInProgress: string | null;
   lastError: string | null;
@@ -266,7 +274,28 @@ async function inspectVmContainers(limactl: string): Promise<{
   }
 }
 
-export function touchEmulatorActivity() {
+function probeTcpPort(
+  host: string,
+  port: number,
+  timeoutMs = 400
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host, port });
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once("connect", () => finish(true));
+    socket.once("timeout", () => finish(false));
+    socket.once("error", () => finish(false));
+  });
+}
+
+export function touchEmulatorActivity(_source?: string) {
   state.lastActivityAt = Date.now();
 }
 
@@ -297,11 +326,13 @@ export function updateEmulatorSettings(opts: {
 }
 
 export async function getEmulatorStatus(): Promise<EmulatorStatus> {
-  const [limaPath, hostFreeDiskGb, vmDiskActualMb] = await Promise.all([
-    resolveLimactl(),
-    getHostFreeDiskGb(),
-    getVmDiskActualMb(),
-  ]);
+  const [limaPath, hostFreeDiskGb, vmDiskActualMb, hostAdbReachable] =
+    await Promise.all([
+      resolveLimactl(),
+      getHostFreeDiskGb(),
+      getVmDiskActualMb(),
+      probeTcpPort("127.0.0.1", HOST_ADB_PORT),
+    ]);
 
   let vmStatus: EmulatorStatus["vmStatus"] = "not_created";
   let androidRunning = false;
@@ -346,6 +377,11 @@ export async function getEmulatorStatus(): Promise<EmulatorStatus> {
     androidRunning,
     scrcpyRunning,
     adbConnected,
+    adbHostPort: HOST_ADB_PORT,
+    adbEndpoint: HOST_ADB_ENDPOINT,
+    hostAdbReachable,
+    adbTunnelUrl: `ws://localhost:${STREAM_PORT}/__shipbrick/adb-tunnel`,
+    flutterConnectCommand: `adb connect ${HOST_ADB_ENDPOINT} && flutter run -d ${HOST_ADB_ENDPOINT}`,
     streamUrl: `http://localhost:${STREAM_PORT}`,
     operationInProgress: state.operationInProgress,
     lastError: state.lastError,

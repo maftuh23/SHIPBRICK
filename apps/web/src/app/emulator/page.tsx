@@ -3,14 +3,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Clock,
+  Code2,
+  Copy,
   Cpu,
   ExternalLink,
   HardDrive,
   Loader2,
   MonitorSmartphone,
   Play,
+  Plug,
   Power,
   RefreshCw,
   RotateCcw,
@@ -38,12 +42,26 @@ export default function DeviceLabEmulatorPage() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [uploadingApk, setUploadingApk] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
   const apkInputRef = useRef<HTMLInputElement | null>(null);
   const logEndRef = useRef<HTMLDivElement | null>(null);
+
+  const copyCmd = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      setFeedback({
+        type: "error",
+        text: t("Gagal menyalin perintah ke clipboard.", "Failed to copy command to clipboard."),
+      });
+    }
+  };
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -734,6 +752,225 @@ export default function DeviceLabEmulatorPage() {
           </div>
         </div>
       </div>
+
+      {/* Step-by-Step: Hubungkan Project Flutter & VS Code Extension */}
+      <section className="brutal-box-lg bg-[#FFFFFF] p-6 mt-7 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-[2.5px] border-[#111111] pb-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 bg-[#111111] text-[#FFE500] font-mono text-[11px] font-bold uppercase px-2.5 py-0.5">
+              <Code2 className="w-3.5 h-3.5" />
+              FLUTTER HOT RELOAD + VS CODE EXTENSION
+            </div>
+            <h2 className="font-display text-2xl font-bold text-[#111111]">
+              {t(
+                "Step-by-Step: Jalankan Flutter ke Emulator & Lihat Langsung di VS Code",
+                "Step-by-Step: Run Flutter on Emulator & View Directly in VS Code"
+              )}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4B4842] font-medium max-w-3xl">
+              {t(
+                "Pastikan server SHIPBRICK selalu aktif saat coding. Anda bisa menjalankan flutter run dengan Hot Reload penuh ke emulator ini, dan memakai SHIPBRICK VS Code Extension agar layar Android tampil di samping editor kode tanpa harus membuka browser.",
+                "Keep the SHIPBRICK server running while coding. Run flutter run with full Hot Reload targeting this emulator, and use the SHIPBRICK VS Code Extension to view the Android screen right beside your code without switching to a browser."
+              )}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+            <span className="border-[2px] border-[#111111] bg-[#42E695] px-2.5 py-1 font-bold flex items-center gap-1">
+              <Plug className="w-3.5 h-3.5" />
+              SERVER: ONLINE
+            </span>
+            <span
+              className={`border-[2px] border-[#111111] px-2.5 py-1 font-bold ${
+                status?.hostAdbReachable ? "bg-[#4CC9F0]" : "bg-[#F1EADC]"
+              }`}
+            >
+              ADB HOST: {status?.adbEndpoint || "127.0.0.1:15555"}{" "}
+              {status?.hostAdbReachable ? "(READY)" : "(IDLE)"}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Step 1 */}
+          <div className="border-[2.5px] border-[#111111] bg-[#FAF6EE] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="bg-[#111111] text-[#FFE500] font-mono text-[11px] font-bold px-2 py-0.5">
+                STEP 01 · SERVER &amp; EMULATOR
+              </span>
+              <span
+                className={`font-mono text-[10px] font-bold px-2 py-0.5 border border-[#111111] ${
+                  isRunning ? "bg-[#42E695]" : "bg-[#FFE500]"
+                }`}
+              >
+                {isRunning ? t("✓ SIAP", "✓ READY") : t("WAJIB AKTIF", "REQUIRED")}
+              </span>
+            </div>
+            <h3 className="font-display font-bold text-base">
+              {t(
+                "Pastikan Server SHIPBRICK Aktif & Nyalakan Emulator",
+                "Ensure SHIPBRICK Server is Active & Start Emulator"
+              )}
+            </h3>
+            <p className="text-xs text-[#4B4842] font-medium">
+              {t(
+                "Jalankan server SHIPBRICK lokal (Docker Compose atau pnpm dev), lalu klik tombol Start Emulator Android di atas (atau langsung dari VS Code Extension).",
+                "Keep local SHIPBRICK running (Docker Compose or pnpm dev), then click Start Android Emulator above (or directly from the VS Code Extension)."
+              )}
+            </p>
+            <div className="relative bg-[#141414] text-[#F4F4EE] border-[2px] border-[#111111] p-3 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() => void copyCmd("step1", "docker compose up -d")}
+                className="absolute top-2 right-2 bg-[#FFE500] text-[#111111] px-2 py-0.5 font-bold flex items-center gap-1 cursor-pointer"
+              >
+                {copiedId === "step1" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedId === "step1" ? "Copied" : "Copy"}
+              </button>
+              <pre className="pr-16 overflow-x-auto">docker compose up -d</pre>
+            </div>
+          </div>
+
+          {/* Step 2 */}
+          <div className="border-[2.5px] border-[#111111] bg-[#FAF6EE] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="bg-[#111111] text-[#4CC9F0] font-mono text-[11px] font-bold px-2 py-0.5">
+                STEP 02 · ADB CONNECT
+              </span>
+              <span
+                className={`font-mono text-[10px] font-bold px-2 py-0.5 border border-[#111111] ${
+                  status?.hostAdbReachable ? "bg-[#42E695]" : "bg-[#FFFFFF]"
+                }`}
+              >
+                PORT {status?.adbHostPort || 15555}
+              </span>
+            </div>
+            <h3 className="font-display font-bold text-base">
+              {t(
+                "Hubungkan ADB Lokal ke Emulator SHIPBRICK",
+                "Connect Local ADB to SHIPBRICK Emulator"
+              )}
+            </h3>
+            <p className="text-xs text-[#4B4842] font-medium">
+              {t(
+                "Port ADB container ReDroid otomatis di-forward ke host di 127.0.0.1:15555. Sambungkan ADB agar Flutter & VS Code mendeteksi device ini:",
+                "ReDroid's ADB port is automatically forwarded to host 127.0.0.1:15555. Connect ADB so Flutter & VS Code detect this device:"
+              )}
+            </p>
+            <div className="relative bg-[#141414] text-[#F4F4EE] border-[2px] border-[#111111] p-3 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() =>
+                  void copyCmd(
+                    "step2",
+                    `adb connect ${status?.adbEndpoint || "127.0.0.1:15555"}\nflutter devices`
+                  )
+                }
+                className="absolute top-2 right-2 bg-[#FFE500] text-[#111111] px-2 py-0.5 font-bold flex items-center gap-1 cursor-pointer"
+              >
+                {copiedId === "step2" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedId === "step2" ? "Copied" : "Copy"}
+              </button>
+              <pre className="pr-16 overflow-x-auto">
+{`adb connect ${status?.adbEndpoint || "127.0.0.1:15555"}
+flutter devices`}
+              </pre>
+            </div>
+          </div>
+
+          {/* Step 3 */}
+          <div className="border-[2.5px] border-[#111111] bg-[#FAF6EE] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="bg-[#111111] text-[#42E695] font-mono text-[11px] font-bold px-2 py-0.5">
+                STEP 03 · FLUTTER RUN
+              </span>
+              <span className="font-mono text-[10px] font-bold px-2 py-0.5 border border-[#111111] bg-[#FFFFFF]">
+                HOT RELOAD ✓
+              </span>
+            </div>
+            <h3 className="font-display font-bold text-base">
+              {t(
+                "Jalankan Project Flutter dengan Hot Reload Penuh",
+                "Run Flutter Project with Full Hot Reload"
+              )}
+            </h3>
+            <p className="text-xs text-[#4B4842] font-medium">
+              {t(
+                "Buka folder project Flutter Anda lalu jalankan perintah berikut (atau pilih device 127.0.0.1:15555 di status bar VS Code lalu tekan F5). Layar aplikasi langsung tampil real-time!",
+                "Open your Flutter project and run the command below (or pick 127.0.0.1:15555 in VS Code's device selector and press F5). The app renders live immediately!"
+              )}
+            </p>
+            <div className="relative bg-[#141414] text-[#F4F4EE] border-[2px] border-[#111111] p-3 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() =>
+                  void copyCmd(
+                    "step3",
+                    `flutter run -d ${status?.adbEndpoint || "127.0.0.1:15555"}`
+                  )
+                }
+                className="absolute top-2 right-2 bg-[#FFE500] text-[#111111] px-2 py-0.5 font-bold flex items-center gap-1 cursor-pointer"
+              >
+                {copiedId === "step3" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedId === "step3" ? "Copied" : "Copy"}
+              </button>
+              <pre className="pr-16 overflow-x-auto">
+                {`flutter run -d ${status?.adbEndpoint || "127.0.0.1:15555"}`}
+              </pre>
+            </div>
+          </div>
+
+          {/* Step 4 */}
+          <div className="border-[2.5px] border-[#111111] bg-[#FFE500] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="bg-[#111111] text-[#FFE500] font-mono text-[11px] font-bold px-2 py-0.5">
+                STEP 04 · VS CODE EXTENSION
+              </span>
+              <span className="font-mono text-[10px] font-bold px-2 py-0.5 border border-[#111111] bg-[#FFFFFF]">
+                apps/vscode-extension
+              </span>
+            </div>
+            <h3 className="font-display font-bold text-base">
+              {t(
+                "Tampilkan Emulator Langsung di VS Code (Tanpa Browser!)",
+                "View Emulator Directly Inside VS Code (No Browser Needed!)"
+              )}
+            </h3>
+            <p className="text-xs text-[#111111] font-medium">
+              {t(
+                "Pasang ekstensi SHIPBRICK di VS Code untuk cek server aktif, auto-connect ADB, kirim heartbeat anti auto-sleep, jalankan Flutter 1-klik, dan tampilkan layar Android di side panel VS Code:",
+                "Install the SHIPBRICK VS Code Extension to monitor server health, auto-connect ADB, send keep-awake heartbeats, launch Flutter in 1 click, and preview Android right beside your editor:"
+              )}
+            </p>
+            <div className="relative bg-[#141414] text-[#F4F4EE] border-[2px] border-[#111111] p-3 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() =>
+                  void copyCmd(
+                    "step4",
+                    "cd apps/vscode-extension && pnpm install && pnpm run package && code --install-extension shipbrick-vscode-*.vsix"
+                  )
+                }
+                className="absolute top-2 right-2 bg-[#42E695] text-[#111111] px-2 py-0.5 font-bold flex items-center gap-1 cursor-pointer"
+              >
+                {copiedId === "step4" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedId === "step4" ? "Copied" : "Copy"}
+              </button>
+              <pre className="pr-16 overflow-x-auto">
+{`cd apps/vscode-extension
+pnpm install && pnpm run package
+code --install-extension shipbrick-vscode-*.vsix`}
+              </pre>
+            </div>
+            <div className="font-mono text-[11px] font-bold text-[#111111]">
+              {t(
+                "Tip cepat (dev): Buka folder apps/vscode-extension di VS Code lalu tekan F5 -> klik ikon SHIPBRICK di Activity Bar!",
+                "Quick dev tip: Open apps/vscode-extension in VS Code and press F5 -> click the SHIPBRICK icon in the Activity Bar!"
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
     </AppShell>
   );
 }

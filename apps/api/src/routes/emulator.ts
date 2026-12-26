@@ -39,8 +39,13 @@ emulatorRouter.post(
 
 // POST /api/emulator/heartbeat
 emulatorRouter.post("/heartbeat", async (c) => {
-  touchEmulatorActivity();
-  return c.json({ ok: true, ts: new Date().toISOString() });
+  const body = (await c.req.json().catch(() => ({}))) as { source?: string };
+  touchEmulatorActivity(body.source);
+  return c.json({
+    ok: true,
+    source: body.source || "web",
+    ts: new Date().toISOString(),
+  });
 });
 
 // POST /api/emulator/start

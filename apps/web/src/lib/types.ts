@@ -297,6 +297,11 @@ export interface EmulatorStatus {
   androidRunning: boolean;
   scrcpyRunning: boolean;
   adbConnected: boolean;
+  adbHostPort?: number;
+  adbEndpoint?: string;
+  hostAdbReachable?: boolean;
+  adbTunnelUrl?: string;
+  flutterConnectCommand?: string;
   streamUrl: string;
   operationInProgress: string | null;
   lastError: string | null;

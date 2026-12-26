@@ -22,20 +22,23 @@ Self-hosted **Neobrutalist** Mobile CI/CD platform (a **Codemagic** alternative)
 - **Browser Device Lab — Lightweight-RAM Android Emulator (`/emulator`)**:
   - Runs **ReDroid Android 12 ARM64 + `ws-scrcpy`** inside a lightweight **Lima Linux micro-VM** on Apple Silicon macOS (no Android Studio and no host ADB required) with a built-in iframe-safe HTTP+WebSocket stream proxy (`http://localhost:18001`).
   - **Upload & install `.apk` files directly from the browser**.
+  - **Flutter Hot Reload via Local ADB (`127.0.0.1:15555`)** + built-in **ADB-over-WebSocket tunnel** (`/__shipbrick/adb-tunnel`).
   - **3 Automatic Storage & RAM Safeguards**:
     1. **Ephemeral Mode (auto-clean `/data`)** + 1-click **Reset Data & Prune**.
     2. **15 GB Sparse Disk Hard Cap** & single pinned Android image (`redroid/redroid:12.0.0_64only-latest`) + 1-click **Delete VM**.
     3. **Docker Log Rotation (`max-size=10m`, `max-file=2`)** + **Auto-Sleep Idle Timer** (automatically shuts down the VM so host RAM drops back to **0 MB** when idle).
-- **Bilingual UI (`ID` Default / `EN`)**: Toggle seamlessly between Bahasa Indonesia and English in the top navigation bar.
+- **VS Code Extension (`apps/vscode-extension`)**: View & control the live Android Emulator right beside your Dart code inside VS Code (no browser switching), with automatic SHIPBRICK server health checks, 1-click `adb connect`, `flutter run` Hot Reload, APK install, keep-awake heartbeat, and `EN | ID` switcher.
+- **Bilingual UI (`ID` / `EN`)**: Toggle seamlessly between English and Bahasa Indonesia in the top navigation bar.
 
 ---
 
 ## Tech Stack
 
 - **Frontend**: Next.js 16 (App Router, TypeScript, Turbopack) + Tailwind CSS v4
-- **Backend**: Hono.js (Node.js 22+, TypeScript, Zod validation, SSE real-time logs, HTTP+WS stream proxy)
+- **Backend**: Hono.js (Node.js 22+, TypeScript, Zod validation, SSE real-time logs, HTTP+WS stream & ADB tunnel proxy)
 - **Database**: PostgreSQL 16 + Drizzle ORM (auto-initializes schema & auto-migrates columns on startup)
 - **Browser Emulator**: Lima (`vz` ARM64) + ReDroid Android 12 + `ws-scrcpy-web`
+- **IDE Integration**: VS Code Extension (`apps/vscode-extension`, zero runtime dependencies)
 
 ---
 
@@ -104,6 +107,25 @@ docker compose down -v   # Resets all PostgreSQL data
 
 ---
 
+## Flutter Hot Reload & VS Code Extension (View Emulator Inside VS Code)
+
+Keep your SHIPBRICK server running (`docker compose up -d` or `pnpm dev`), then:
+
+```bash
+# 1. Connect local ADB to SHIPBRICK's forwarded ReDroid port & run Flutter
+adb connect 127.0.0.1:15555
+flutter run -d 127.0.0.1:15555
+
+# 2. (Recommended) Install the SHIPBRICK VS Code Extension to view the emulator beside your code
+cd apps/vscode-extension
+pnpm install && pnpm run package
+code --install-extension shipbrick-vscode-*.vsix
+```
+
+See [apps/vscode-extension/README.md](apps/vscode-extension/README.md) for full extension documentation.
+
+---
+
 ## Project Structure
 
 ```text
@@ -121,9 +143,20 @@ shipbrick/
     │       ├── db/              # schema.ts, index.ts (auto-init & auto-migrate), seed.ts
     │       ├── lib/             # crypto.ts, flutterInspector.ts, generators.ts, gitlab.ts, simulator.ts, emulatorManager.ts, streamProxy.ts
     │       └── routes/          # projects.ts, workflows.ts, signing.ts, releases.ts, pipelines.ts, emulator.ts
+    ├── vscode-extension/        # VS Code Extension (Server Health, Side-by-Side Emulator Webview, ADB Bridge, Flutter Runner)
+    │   └── src/                 # extension.ts, emulatorPanel.ts, sidebarProvider.ts, shipbrickClient.ts, adbBridge.ts, types.ts
     └── web/                     # Next.js 16 + Tailwind CSS v4 (Neobrutalism UI, ID/EN)
         └── src/
             ├── app/             # Control Center, Device Lab (/emulator), Publish Wizard, Workflows, Signing Vault, Pipelines, Config, Guide
             ├── components/      # AppShell (with ID|EN toggle), ProjectHeader, PipelineTerminal, CodeInspector
             └── lib/             # api.ts, types.ts, i18n.tsx, flutterProjectParser.ts
 ```
+
+---
+
+## License
+
+SHIPBRICK is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0`). See also [NOTICE](NOTICE).
+
+- **Allowed (Free)**: Personal projects, learning, research, hobby projects, educational institutions, charities, and noncommercial self-hosting.
+- **Not Allowed**: Selling, reselling, commercial distribution, or offering SHIPBRICK as a paid/commercial hosted service without prior written permission from the copyright holder (`maftuh23`).
