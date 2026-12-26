@@ -1,12 +1,12 @@
 # SHIPBRICK — VS Code Extension (Flutter Device Lab & Emulator)
 
-> 🇬🇧 **English (Default)** | 🇮🇩 [Bahasa Indonesia (README.id.md)](README.id.md)
+> 🇬🇧 **English (Default)** | 🇮🇩 [Bahasa Indonesia (README.id.md)](https://github.com/maftuh23/SHIPBRICK/blob/main/apps/vscode-extension/README.id.md)
 
 **Publisher**: `MaftuhIchsan` (**Maftuh Ichsan**)
 
 Run Flutter apps on SHIPBRICK's lightweight Android Emulator with full **Hot Reload** and **view the live Android screen right beside your Dart code inside VS Code** — without switching back and forth to a browser!
 
-![SHIPBRICK VS Code Extension Demo — Side-by-Side Flutter Editor & Android Emulator](media/vscode-demo.png)
+![SHIPBRICK VS Code Extension Demo — Side-by-Side Flutter Editor & Android Emulator](https://raw.githubusercontent.com/maftuh23/SHIPBRICK/main/apps/vscode-extension/media/vscode-demo.png)
 
 ---
 
@@ -47,20 +47,19 @@ Check the bottom-right Status Bar in VS Code:
 
 ## Installation
 
-### Option A — Download `.vsix` Directly from GitHub Releases (Fastest)
+### Option A — Install Directly from VS Code Marketplace (Fastest)
+Install directly inside VS Code Extensions (`Cmd/Ctrl+Shift+X` → search **`SHIPBRICK`**) or run:
+```bash
+code --install-extension MaftuhIchsan.shipbrick-vscode
+```
+Marketplace page: [MaftuhIchsan.shipbrick-vscode](https://marketplace.visualstudio.com/items?itemName=MaftuhIchsan.shipbrick-vscode)
+
+### Option B — Download `.vsix` from GitHub Releases
 1. Download the latest `shipbrick-vscode-*.vsix` from [GitHub Releases](https://github.com/maftuh23/SHIPBRICK/releases).
 2. Install into VS Code (or Cursor / Windsurf):
    ```bash
-   code --install-extension shipbrick-vscode-1.0.0.vsix
+   code --install-extension shipbrick-vscode-1.0.1.vsix
    ```
-
-### Option B — Build from Source
-```bash
-cd apps/vscode-extension
-pnpm install
-pnpm run package
-code --install-extension shipbrick-vscode-1.0.0.vsix
-```
 
 ### Option C — Development Mode (`F5`)
 Open `apps/vscode-extension` in VS Code and press **`F5`** to launch an *Extension Development Host*.
@@ -82,7 +81,7 @@ Open `apps/vscode-extension` in VS Code and press **`F5`** to launch an *Extensi
 
 ## Publishing Online (Maintainer Guide)
 This repository includes `.github/workflows/publish-vscode-extension.yml`:
-1. **GitHub Releases**: Push a tag `vscode-v1.0.0` (or run the workflow manually) — `.vsix` is automatically published to GitHub Releases.
+1. **GitHub Releases**: Push a tag `vscode-v1.0.1` (or run the workflow manually) — `.vsix` is automatically published to GitHub Releases.
 2. **VS Code Marketplace**: Add `VSCE_PAT` in **GitHub Repo → Settings → Secrets → Actions** (Azure DevOps PAT with `Marketplace -> Manage` scope for publisher `MaftuhIchsan`).
 3. **Open VSX (Cursor / Windsurf / VSCodium)**: Add `OVSX_PAT` in GitHub Secrets.
 
@@ -90,4 +89,4 @@ This repository includes `.github/workflows/publish-vscode-extension.yml`:
 
 ## License
 
-Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (`PolyForm-Noncommercial-1.0.0`). Free for noncommercial, personal, and educational use. Commercial use or resale is prohibited without written permission from **Maftuh Ichsan (`MaftuhIchsan`)**.
+Licensed under the **[PolyForm Noncommercial License 1.0.0](https://github.com/maftuh23/SHIPBRICK/blob/main/LICENSE)** (`PolyForm-Noncommercial-1.0.0`). Free for noncommercial, personal, and educational use. Commercial use or resale is prohibited without written permission from **Maftuh Ichsan (`MaftuhIchsan`)**.

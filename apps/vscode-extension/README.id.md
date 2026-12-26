@@ -1,12 +1,12 @@
 # SHIPBRICK — Ekstensi VS Code (Flutter Device Lab & Emulator)
 
-> 🇮🇩 **Bahasa Indonesia** | 🇬🇧 [English Version (README.md)](README.md)
+> 🇮🇩 **Bahasa Indonesia** | 🇬🇧 [English Version (README.md)](https://github.com/maftuh23/SHIPBRICK/blob/main/apps/vscode-extension/README.md)
 
 **Publisher**: `MaftuhIchsan` (**Maftuh Ichsan**)
 
 Jalankan aplikasi Flutter ke Emulator Android ringan SHIPBRICK dengan **Hot Reload penuh** dan **lihat layar Android langsung di samping kode Dart di VS Code** — tanpa bolak-balik membuka browser!
 
-![Demo Ekstensi VS Code SHIPBRICK — Editor Flutter & Emulator Android Side-by-Side](media/vscode-demo.png)
+![Demo Ekstensi VS Code SHIPBRICK — Editor Flutter & Emulator Android Side-by-Side](https://raw.githubusercontent.com/maftuh23/SHIPBRICK/main/apps/vscode-extension/media/vscode-demo.png)
 
 ---
 

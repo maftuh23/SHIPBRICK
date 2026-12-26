@@ -262,10 +262,8 @@ adb connect 127.0.0.1:15555
 flutter devices
 flutter run -d 127.0.0.1:15555
 
-# 3. Install the SHIPBRICK VS Code Extension to preview the emulator inside VS Code:
-cd apps/vscode-extension
-pnpm install && pnpm run package
-code --install-extension shipbrick-vscode-*.vsix
+# 3. Install the SHIPBRICK VS Code Extension directly from VS Code Marketplace:
+code --install-extension MaftuhIchsan.shipbrick-vscode
 # Then press Cmd/Ctrl+Shift+P -> "ShipBrick: Open Android Emulator Panel"`}
           />
         </section>

@@ -948,7 +948,7 @@ flutter devices`}
                 onClick={() =>
                   void copyCmd(
                     "step4",
-                    "cd apps/vscode-extension && pnpm install && pnpm run package && code --install-extension shipbrick-vscode-*.vsix"
+                    "code --install-extension MaftuhIchsan.shipbrick-vscode"
                   )
                 }
                 className="absolute top-2 right-2 bg-[#42E695] text-[#111111] px-2 py-0.5 font-bold flex items-center gap-1 cursor-pointer"
@@ -957,15 +957,13 @@ flutter devices`}
                 {copiedId === "step4" ? "Copied" : "Copy"}
               </button>
               <pre className="pr-16 overflow-x-auto">
-{`cd apps/vscode-extension
-pnpm install && pnpm run package
-code --install-extension shipbrick-vscode-*.vsix`}
+{`code --install-extension MaftuhIchsan.shipbrick-vscode`}
               </pre>
             </div>
             <div className="font-mono text-[11px] font-bold text-[#111111]">
               {t(
-                "Tip cepat (dev): Buka folder apps/vscode-extension di VS Code lalu tekan F5 -> klik ikon SHIPBRICK di Activity Bar!",
-                "Quick dev tip: Open apps/vscode-extension in VS Code and press F5 -> click the SHIPBRICK icon in the Activity Bar!"
+                "Atau cari 'SHIPBRICK' di VS Code Extensions (Publisher: MaftuhIchsan) -> klik ikon SHIPBRICK di Activity Bar!",
+                "Or search 'SHIPBRICK' in VS Code Extensions (Publisher: MaftuhIchsan) -> click the SHIPBRICK icon in the Activity Bar!"
               )}
             </div>
           </div>

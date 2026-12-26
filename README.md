@@ -118,10 +118,9 @@ Pastikan server SHIPBRICK aktif (`docker compose up -d` atau `pnpm dev`), lalu:
 adb connect 127.0.0.1:15555
 flutter run -d 127.0.0.1:15555
 
-# 2. (Rekomendasi) Pasang SHIPBRICK VS Code Extension (Publisher: MaftuhIchsan)
-# Unduh file .vsix siap pakai di GitHub Releases:
-# https://github.com/maftuh23/SHIPBRICK/releases
-code --install-extension shipbrick-vscode-1.0.0.vsix
+# 2. (Rekomendasi) Pasang langsung dari VS Code Marketplace (Publisher: MaftuhIchsan)
+# https://marketplace.visualstudio.com/items?itemName=MaftuhIchsan.shipbrick-vscode
+code --install-extension MaftuhIchsan.shipbrick-vscode
 ```
 
 Lihat demo langkah demi langkah & panduan lengkap ekstensi di [apps/vscode-extension/README.id.md](apps/vscode-extension/README.id.md) (atau [README.md](apps/vscode-extension/README.md) versi Inggris).

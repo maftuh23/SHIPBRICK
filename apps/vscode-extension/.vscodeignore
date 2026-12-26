@@ -6,3 +6,4 @@ pnpm-workspace.yaml
 **/*.ts
 **/*.map
 node_modules/**
+media/vscode-demo.png
