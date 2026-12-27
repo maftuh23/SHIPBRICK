@@ -307,6 +307,21 @@ export default function HomePage() {
     void loadDashboard();
   }, []);
 
+  // Lock background page scroll and allow Escape key to close modal
+  useEffect(() => {
+    if (!createOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCreateOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [createOpen]);
+
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -835,12 +850,18 @@ export default function HomePage() {
 
       {/* Create Project Neobrutalism Modal (Flutter / Kotlin / Java) */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 bg-[#111111]/60 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="brutal-box-lg bg-[#FAF6EE] w-full max-w-2xl my-8 overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 bg-[#111111]/65 flex items-center justify-center p-3 sm:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCreateOpen(false);
+          }}
+        >
+          <div className="brutal-box-lg bg-[#FAF6EE] w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            {/* Sticky Modal Header */}
             <div
-              className={`px-6 py-4 ${activeStackMeta.headerBg} border-b-[3px] border-[#111111] flex items-center justify-between`}
+              className={`shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 ${activeStackMeta.headerBg} border-b-[3px] border-[#111111] flex items-center justify-between gap-3`}
             >
-              <h2 className="font-display text-xl font-bold">
+              <h2 className="font-display text-lg sm:text-xl font-bold truncate">
                 {t(
                   activeStackMeta.modalTitle,
                   `Add New ${activeStackMeta.label} Project`
@@ -848,14 +869,20 @@ export default function HomePage() {
               </h2>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setCreateOpen(false)}
-                className="brutal-btn bg-[#FFFFFF] p-1.5"
+                className="brutal-btn bg-[#FFFFFF] p-1.5 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateProject} className="p-6 space-y-4">
+            <form
+              onSubmit={handleCreateProject}
+              className="flex flex-col flex-1 min-h-0 overflow-hidden"
+            >
+              {/* Scrollable Form Body */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
               {formError && (
                 <div className="border-[2px] border-[#111111] bg-[#FF5C5C] text-[#FFFFFF] p-3 text-xs font-bold">
                   {formError}
@@ -1299,7 +1326,10 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-3">
+              </div>
+
+              {/* Sticky Modal Footer */}
+              <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-[#F1EADC] border-t-[3px] border-[#111111] flex flex-wrap items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
