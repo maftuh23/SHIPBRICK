@@ -8,6 +8,7 @@ import {
   Copy,
   Cpu,
   KeyRound,
+  Plug,
   Server,
   Smartphone,
 } from "lucide-react";
@@ -191,11 +192,90 @@ if (keystorePropertiesFile.exists()) {
           </ol>
         </section>
 
-        {/* Step 4: GitLab Runner (Linux Android + macOS iOS) */}
+        {/* Step 4: Git Plugins (GitHub & GitLab OAuth) */}
+        <section className="brutal-box bg-[#FFFFFF] p-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="brutal-badge bg-[#D8B4FE] px-3 py-1 font-mono text-xs font-bold">
+                {t("LANGKAH 04", "STEP 04")}
+              </span>
+              <h2 className="font-display text-xl font-bold flex items-center gap-2">
+                <Plug className="w-5 h-5 stroke-[2.5]" />
+                {t(
+                  "Hubungkan GitHub & GitLab via Git Plugins (OAuth 1-Klik)",
+                  "Connect GitHub & GitLab via Git Plugins (1-Click OAuth)"
+                )}
+              </h2>
+            </div>
+            <Link
+              href="/integrations"
+              className="brutal-btn bg-[#D8B4FE] px-3 py-1.5 font-mono text-xs font-bold"
+            >
+              {t("Buka Git Plugins →", "Open Git Plugins →")}
+            </Link>
+          </div>
+          <p className="text-sm text-[#4B4842] font-medium">
+            {t(
+              "Tidak perlu menyalin token manual di setiap project. Hubungkan akun GitHub (GitHub Actions) atau GitLab (GitLab CI/CD) sekali saja melalui halaman Git Plugins, lalu pilih repositori langsung dari dropdown saat membuat project baru.",
+              "No need to paste tokens manually per project. Authenticate GitHub (GitHub Actions) or GitLab (GitLab CI/CD) once in Git Plugins, then select repositories directly from a dropdown when creating projects."
+            )}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div className="border-[2px] border-[#111111] bg-[#FAF6EE] p-4 space-y-2 text-xs">
+              <div className="font-mono font-bold uppercase text-[#111111]">
+                GitHub (OAuth App / Token)
+              </div>
+              <ul className="list-disc pl-4 space-y-1 text-[#111111] font-medium">
+                <li>
+                  <strong>Callback URL:</strong>{" "}
+                  <code className="font-mono font-bold">http://localhost:3000/api/integrations/github/callback</code>
+                </li>
+                <li>
+                  <strong>OAuth / Classic Token:</strong>{" "}
+                  <code className="font-mono font-bold">repo</code>,{" "}
+                  <code className="font-mono font-bold">workflow</code>,{" "}
+                  <code className="font-mono font-bold">read:user</code>
+                </li>
+                <li>
+                  <strong>Fine-Grained Token:</strong>{" "}
+                  <code className="font-mono font-bold">Contents (R/W)</code>,{" "}
+                  <code className="font-mono font-bold">Workflows (R/W)</code>,{" "}
+                  <code className="font-mono font-bold">Actions (R/W)</code>,{" "}
+                  <code className="font-mono font-bold">Metadata (R)</code>
+                </li>
+              </ul>
+            </div>
+            <div className="border-[2px] border-[#111111] bg-[#FAF6EE] p-4 space-y-2 text-xs">
+              <div className="font-mono font-bold uppercase text-[#111111]">
+                GitLab (OAuth App / Token)
+              </div>
+              <ul className="list-disc pl-4 space-y-1 text-[#111111] font-medium">
+                <li>
+                  <strong>Redirect URI:</strong>{" "}
+                  <code className="font-mono font-bold">http://localhost:3000/api/integrations/gitlab/callback</code>
+                </li>
+                <li>
+                  <strong>Scopes Wajib:</strong>{" "}
+                  <code className="font-mono font-bold">api</code>,{" "}
+                  <code className="font-mono font-bold">read_user</code>,{" "}
+                  <code className="font-mono font-bold">write_repository</code>
+                </li>
+                <li>
+                  {t(
+                    "Mendukung GitLab.com maupun GitLab Self-Hosted.",
+                    "Supports both GitLab.com and Self-Hosted GitLab."
+                  )}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Step 5: GitLab Runner (Linux Android + macOS iOS) */}
         <section className="brutal-box bg-[#FFFFFF] p-6 space-y-3">
           <div className="flex items-center gap-3">
             <span className="brutal-badge bg-[#FFE500] px-3 py-1 font-mono text-xs font-bold">
-              {t("LANGKAH 04", "STEP 04")}
+              {t("LANGKAH 05", "STEP 05")}
             </span>
             <h2 className="font-display text-xl font-bold flex items-center gap-2">
               <Server className="w-5 h-5 stroke-[2.5]" />
@@ -225,12 +305,12 @@ brew services start gitlab-runner`}
           />
         </section>
 
-        {/* Step 5: Flutter + VS Code Extension Device Lab */}
+        {/* Step 6: Flutter + VS Code Extension Device Lab */}
         <section className="brutal-box bg-[#FFFFFF] p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="brutal-badge bg-[#4CC9F0] px-3 py-1 font-mono text-xs font-bold">
-                {t("LANGKAH 05", "STEP 05")}
+                {t("LANGKAH 06", "STEP 06")}
               </span>
               <h2 className="font-display text-xl font-bold flex items-center gap-2">
                 <Smartphone className="w-5 h-5 stroke-[2.5]" />

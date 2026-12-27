@@ -6,7 +6,7 @@
 [![VS Code Marketplace](https://img.shields.io/badge/VS_Code_Marketplace-MaftuhIchsan.shipbrick--vscode-4CC9F0?style=for-the-badge&logo=visualstudiocode&logoColor=white&labelColor=111111)](https://marketplace.visualstudio.com/items?itemName=MaftuhIchsan.shipbrick-vscode)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-42E695?style=for-the-badge&labelColor=111111)](LICENSE)
 
-Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemagic**) untuk **Flutter, Kotlin, dan Java**, dirancang untuk mengotomatisasi build, code signing, dan publish ke **Google Play Store (Android)** serta **Apple App Store / TestFlight (iOS)** melalui **GitLab CI/CD + Fastlane**, lengkap dengan **Publish Step-by-Step 6 Tahap**, **Auto-Deteksi Folder Project**, pilihan bahasa **ID / EN** di UI, serta **Device Lab (Emulator Android RAM Ringan di Browser)**.
+Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemagic**) untuk **Flutter, Kotlin, dan Java**, dirancang untuk mengotomatisasi build, code signing, dan publish ke **Google Play Store (Android)** serta **Apple App Store / TestFlight (iOS)** melalui **GitHub Actions atau GitLab CI/CD + Fastlane**, lengkap dengan **Git Plugins (OAuth 1-Klik)**, **Publish Step-by-Step 6 Tahap**, **Auto-Deteksi Folder Project**, pilihan bahasa **ID / EN** di UI, serta **Device Lab (Emulator Android RAM Ringan di Browser)**.
 
 ---
 
@@ -95,8 +95,25 @@ pnpm dev
 
 Buka di browser:
 - **Web Dashboard**: `http://localhost:3000`
+- **Git Plugins (GitHub & GitLab OAuth)**: `http://localhost:3000/integrations`
 - **Device Lab (Browser Android Emulator)**: `http://localhost:3000/emulator` *(opsional, membutuhkan `brew install lima` di macOS)*
 - **Backend API Health**: `http://localhost:4000/api/health`
+
+---
+
+## Git Plugins — Autentikasi 1-Klik GitHub & GitLab (`/integrations`)
+
+![Demo Git Plugins — GitHub & GitLab OAuth SHIPBRICK](docs/assets/07-git-plugins.png)
+
+ShipBrick menyediakan halaman **Git Plugins** agar Anda cukup terhubung **1 kali** ke **GitHub** maupun **GitLab** via tombol **OAuth** (atau Quick Connect Token terenkripsi **AES-256-GCM**), lalu memilih repositori langsung dari dropdown saat membuat project baru tanpa mengetik token manual berulang kali.
+
+| Provider | Metode Auth | Callback / Redirect URL | Permission / Scope Wajib |
+| :--- | :--- | :--- | :--- |
+| **GitHub** | OAuth App / Classic Token (`ghp_...`) | `http://localhost:3000/api/integrations/github/callback` | `repo`, `workflow`, `read:user` |
+| **GitHub** | Fine-Grained Token (`github_pat_...`) | — | `Contents (R/W)`, `Workflows (R/W)`, `Actions (R/W)`, `Metadata (Read-only)` |
+| **GitLab** | OAuth App / Access Token (`glpat-...`) | `http://localhost:3000/api/integrations/gitlab/callback` | `api`, `read_user`, `write_repository` |
+
+> Project yang terhubung ke **GitHub** otomatis men-generate workflow **`.github/workflows/shipbrick-release.yml`** (GitHub Actions), sedangkan **GitLab** men-generate **`.gitlab-ci.yml`** (GitLab CI/CD). Lihat galeri screenshot lengkap di [docs/DEMO.id.md](docs/DEMO.id.md).
 
 ---
 
@@ -143,20 +160,24 @@ shipbrick/
 ├── .env.example
 ├── README.md                    # Dokumentasi Bahasa Indonesia (Default)
 ├── README.en.md                 # English Documentation
+├── docs/
+│   ├── DEMO.id.md               # Galeri Screenshot Demo (Bahasa Indonesia)
+│   ├── DEMO.md                  # Visual Demo & Screenshot Gallery (English)
+│   └── assets/                  # Screenshot UI & VS Code Extension
 ├── infra/
 │   └── emulator/
 │       └── lima-shipbrick-android.yaml  # Konfigurasi micro-VM Lima + 3 Pengaman
 └── apps/
-    ├── api/                     # Hono.js + Drizzle ORM + PostgreSQL + Generators + Emulator Manager
+    ├── api/                     # Hono.js + Drizzle ORM + PostgreSQL + GitHub/GitLab OAuth + Emulator Manager
     │   └── src/
     │       ├── db/              # schema.ts, index.ts (auto-init & auto-migrate), seed.ts
-    │       ├── lib/             # crypto.ts, flutterInspector.ts, generators.ts, gitlab.ts, simulator.ts, emulatorManager.ts, streamProxy.ts
-    │       └── routes/          # projects.ts, workflows.ts, signing.ts, releases.ts, pipelines.ts, emulator.ts
+    │       ├── lib/             # crypto.ts, flutterInspector.ts, generators.ts, github.ts, gitlab.ts, simulator.ts, emulatorManager.ts, streamProxy.ts
+    │       └── routes/          # projects.ts, integrations.ts, workflows.ts, signing.ts, releases.ts, pipelines.ts, emulator.ts
     ├── vscode-extension/        # Ekstensi VS Code (Cek Server Aktif, Panel Emulator di VS Code, ADB Bridge, Flutter Runner)
     │   └── src/                 # extension.ts, emulatorPanel.ts, sidebarProvider.ts, shipbrickClient.ts, adbBridge.ts, types.ts
     └── web/                     # Next.js 16 + Tailwind CSS v4 (Neobrutalism UI, ID/EN)
         └── src/
-            ├── app/             # Control Center, Device Lab (/emulator), Publish Wizard, Workflows, Signing Vault, Pipelines, Config, Guide
+            ├── app/             # Control Center, Git Plugins (/integrations), Device Lab (/emulator), Publish Wizard, Workflows, Signing Vault, Pipelines, Config, Guide, icon.svg
             ├── components/      # AppShell (with ID|EN toggle), ProjectHeader, PipelineTerminal, CodeInspector
             └── lib/             # api.ts, types.ts, i18n.tsx, flutterProjectParser.ts
 ```

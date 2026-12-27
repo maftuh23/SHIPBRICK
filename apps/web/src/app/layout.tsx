@@ -29,6 +29,13 @@ export const metadata: Metadata = {
   title: "SHIPBRICK — Mobile CI/CD (Flutter, Kotlin, Java) ke Play Store & App Store",
   description:
     "Platform CI/CD mobile bergaya Neobrutalism untuk Flutter, Kotlin, & Java dengan alur publish step-by-step otomatis ke Google Play Store & Apple App Store serta Browser Device Lab.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+    shortcut: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

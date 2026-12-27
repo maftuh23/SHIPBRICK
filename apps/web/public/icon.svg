@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Brutalist offset drop shadow -->
+  <rect x="7" y="7" width="53" height="53" rx="6" fill="#111111" />
+  <!-- Signature ShipBrick yellow tile -->
+  <rect x="3" y="3" width="53" height="53" rx="6" fill="#FFE500" stroke="#111111" stroke-width="4.5" />
+  <!-- Stacked ShipBrick blocks emblem -->
+  <rect x="13" y="31" width="16" height="15" rx="2" fill="#FFFFFF" stroke="#111111" stroke-width="3.5" />
+  <rect x="29" y="31" width="16" height="15" rx="2" fill="#4CC9F0" stroke="#111111" stroke-width="3.5" />
+  <rect x="13" y="15" width="16" height="16" rx="2" fill="#42E695" stroke="#111111" stroke-width="3.5" />
+  <rect x="34" y="12" width="13" height="13" rx="2" fill="#111111" />
+</svg>

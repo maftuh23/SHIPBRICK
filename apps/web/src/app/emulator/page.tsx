@@ -48,7 +48,7 @@ export default function DeviceLabEmulatorPage() {
     text: string;
   } | null>(null);
   const apkInputRef = useRef<HTMLInputElement | null>(null);
-  const logEndRef = useRef<HTMLDivElement | null>(null);
+  const logContainerRef = useRef<HTMLDivElement | null>(null);
 
   const copyCmd = async (id: string, text: string) => {
     try {
@@ -102,7 +102,9 @@ export default function DeviceLabEmulatorPage() {
   }, [fetchStatus, status?.operationInProgress, status?.vmStatus]);
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (status?.logs.length && logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
   }, [status?.logs.length]);
 
   const handleStart = async () => {
@@ -688,7 +690,10 @@ export default function DeviceLabEmulatorPage() {
                 DOCKER LOG CAP: {status?.safeguards.dockerLogRotation || "10m x 2"}
               </span>
             </div>
-            <div className="p-3.5 h-64 overflow-y-auto font-mono text-[11px] space-y-1.5">
+            <div
+              ref={logContainerRef}
+              className="p-3.5 h-64 overflow-y-auto font-mono text-[11px] space-y-1.5"
+            >
               {!status || status.logs.length === 0 ? (
                 <div className="text-[#A1A1AA]">
                   Belum ada aktivitas. Klik &quot;Start Emulator Android&quot;
@@ -716,7 +721,6 @@ export default function DeviceLabEmulatorPage() {
                   );
                 })
               )}
-              <div ref={logEndRef} />
             </div>
           </div>
 

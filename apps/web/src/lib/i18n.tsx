@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 export type AppLang = "id" | "en";
 
@@ -37,7 +44,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setLang = (next: AppLang) => {
+  const setLang = useCallback((next: AppLang) => {
     setLangState(next);
     if (typeof document !== "undefined") {
       document.documentElement.lang = next;
@@ -47,22 +54,30 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-  };
+  }, []);
 
-  const toggleLang = () => setLang(lang === "id" ? "en" : "id");
+  const toggleLang = useCallback(() => {
+    setLang(lang === "id" ? "en" : "id");
+  }, [lang, setLang]);
 
-  const t = (idText: string, enText: string) => (lang === "en" ? enText : idText);
+  const t = useCallback(
+    (idText: string, enText: string) => (lang === "en" ? enText : idText),
+    [lang]
+  );
+
+  const value = useMemo(
+    () => ({
+      lang,
+      isEn: lang === "en",
+      setLang,
+      toggleLang,
+      t,
+    }),
+    [lang, setLang, toggleLang, t]
+  );
 
   return (
-    <I18nContext.Provider
-      value={{
-        lang,
-        isEn: lang === "en",
-        setLang,
-        toggleLang,
-        t,
-      }}
-    >
+    <I18nContext.Provider value={value}>
       {children}
     </I18nContext.Provider>
   );

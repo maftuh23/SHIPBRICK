@@ -8,10 +8,12 @@ Explore SHIPBRICK's full Neobrutalist UI — from multi-stack project management
 1. [Control Center Dashboard](#1-control-center-dashboard)
 2. [6-Step Guided Publish Wizard](#2-6-step-guided-publish-wizard)
 3. [AES-256-GCM Encrypted Signing Vault](#3-aes-256-gcm-encrypted-signing-vault)
-4. [Auto-Generated `.gitlab-ci.yml` & Fastlane Config Inspector](#4-auto-generated-gitlab-ciyml--fastlane-config-inspector)
+4. [Auto-Generated `.gitlab-ci.yml` / GitHub Actions & Fastlane Config Inspector](#4-auto-generated-gitlab-ciyml--github-actions--fastlane-config-inspector)
 5. [Lightweight-RAM Browser Device Lab (`/emulator`)](#5-lightweight-ram-browser-device-lab-emulator)
 6. [Interactive Flutter Hot Reload & VS Code Integration Guide](#6-interactive-flutter-hot-reload--vs-code-integration-guide)
-7. [VS Code Extension — Side-by-Side Flutter Editor & Live Android Emulator](#7-vs-code-extension--side-by-side-flutter-editor--live-android-emulator)
+7. [Git Plugins — One-Click GitHub & GitLab OAuth (`/integrations`)](#7-git-plugins--one-click-github--gitlab-oauth-integrations)
+8. [OAuth App Setup & GitHub / GitLab Permission Checklist](#8-oauth-app-setup--github--gitlab-permission-checklist)
+9. [VS Code Extension — Side-by-Side Flutter Editor & Live Android Emulator](#9-vs-code-extension--side-by-side-flutter-editor--live-android-emulator)
 
 ---
 
@@ -36,8 +38,8 @@ Store Android `.jks` keystores, Google Play Service Account JSON, Apple App Stor
 
 ---
 
-## 4. Auto-Generated `.gitlab-ci.yml` & Fastlane Config Inspector
-Inspect, copy, download, or 1-click commit auto-generated `.gitlab-ci.yml`, `android/fastlane/Fastfile`, `ios/fastlane/Fastfile`, `ExportOptions.plist`, and bilingual changelogs (`id-ID` / `en-US`) directly to GitLab.
+## 4. Auto-Generated `.gitlab-ci.yml` / GitHub Actions & Fastlane Config Inspector
+Inspect, copy, download, or 1-click commit auto-generated `.gitlab-ci.yml` (GitLab CI/CD) or `.github/workflows/shipbrick-release.yml` (GitHub Actions), `android/fastlane/Fastfile`, `ios/fastlane/Fastfile`, `ExportOptions.plist`, and bilingual changelogs (`id-ID` / `en-US`) directly to your repository.
 
 ![SHIPBRICK CI/CD Config Generator](assets/04-config-generator.png)
 
@@ -57,7 +59,24 @@ Built right into `/emulator`: live `SERVER: ONLINE` and `ADB HOST: 127.0.0.1:155
 
 ---
 
-## 7. VS Code Extension — Side-by-Side Flutter Editor & Live Android Emulator
+## 7. Git Plugins — One-Click GitHub & GitLab OAuth (`/integrations`)
+Authenticate your **GitHub (GitHub Actions)** and **GitLab (GitLab CI/CD)** accounts once via **OAuth** (or save an **AES-256-GCM** encrypted token), then browse and pick repositories straight from a dropdown across all projects with zero manual token pasting.
+
+![SHIPBRICK Git Plugins GitHub & GitLab OAuth](assets/07-git-plugins.png)
+
+---
+
+## 8. OAuth App Setup & GitHub / GitLab Permission Checklist
+Includes a 1-click copyable Callback URL, direct link to create an OAuth App, and built-in permission checklists right inside the UI:
+- **GitHub OAuth / Classic Token (`ghp_...`)**: `repo`, `workflow`, `read:user`
+- **GitHub Fine-Grained Token (`github_pat_...`)**: `Contents (R/W)`, `Workflows (R/W)`, `Actions (R/W)`, `Metadata (R)`
+- **GitLab OAuth / Token (`glpat-...`)**: `api`, `read_user`, `write_repository`
+
+![SHIPBRICK OAuth App Setup & Permission Checklist](assets/08-git-plugins-oauth-setup.png)
+
+---
+
+## 9. VS Code Extension — Side-by-Side Flutter Editor & Live Android Emulator
 Code in Dart and preview your running Flutter app with **full Hot Reload** right beside your editor in VS Code — no browser switching, with live server health monitoring, 1-click ADB connect, and keep-awake auto-heartbeat.
 
 - **Install from VS Code Marketplace**: [MaftuhIchsan.shipbrick-vscode](https://marketplace.visualstudio.com/items?itemName=MaftuhIchsan.shipbrick-vscode)
