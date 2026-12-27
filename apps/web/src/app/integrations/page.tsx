@@ -397,6 +397,44 @@ function GitPluginsContent() {
                 </div>
               </div>
 
+              <div className="bg-[#FFFFFF] border-[2px] border-[#111111] p-2.5 space-y-1.5">
+                <div className="font-mono text-[10px] font-bold uppercase text-[#4B4842]">
+                  {t(
+                    "Scopes / Permission yang Dibutuhkan (OAuth)",
+                    "Required Scopes / Permissions (OAuth)"
+                  )}
+                </div>
+                {isGithub ? (
+                  <div className="space-y-1 text-[11px]">
+                    <div className="flex flex-wrap gap-1.5 font-mono font-bold">
+                      <span className="bg-[#FFE500] border border-[#111111] px-1.5 py-0.5">repo</span>
+                      <span className="bg-[#42E695] border border-[#111111] px-1.5 py-0.5">workflow</span>
+                      <span className="bg-[#4CC9F0] border border-[#111111] px-1.5 py-0.5">read:user</span>
+                    </div>
+                    <p className="text-[10px] text-[#4B4842] font-medium">
+                      {t(
+                        "Di GitHub OAuth App, cukup isi Homepage URL & Callback URL — 3 scope di atas diminta otomatis saat tombol Auth diklik.",
+                        "In a GitHub OAuth App, just fill Homepage URL & Callback URL — these 3 scopes are requested automatically on login."
+                      )}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-1 text-[11px]">
+                    <div className="flex flex-wrap gap-1.5 font-mono font-bold">
+                      <span className="bg-[#FFE500] border border-[#111111] px-1.5 py-0.5">api</span>
+                      <span className="bg-[#42E695] border border-[#111111] px-1.5 py-0.5">read_user</span>
+                      <span className="bg-[#4CC9F0] border border-[#111111] px-1.5 py-0.5">write_repository</span>
+                    </div>
+                    <p className="text-[10px] text-[#4B4842] font-medium">
+                      {t(
+                        "Centang ketiga scope di atas saat membuat Application di GitLab User Settings → Applications.",
+                        "Check all three scopes above when creating the Application in GitLab User Settings → Applications."
+                      )}
+                    </p>
+                  </div>
+                )}
+              </div>
+
               {!isGithub && (
                 <div>
                   <label className="block font-mono text-[11px] font-bold uppercase mb-1">
@@ -479,17 +517,45 @@ function GitPluginsContent() {
                   `Quick Connect ${isGithub ? "GitHub" : "GitLab"} via Personal Access Token`
                 )}
               </div>
-              <p className="text-[11px] text-[#4B4842] font-medium">
-                {isGithub
-                  ? t(
-                      "Simpan 1x token GitHub (scope: repo, workflow) terenkripsi AES-256-GCM agar bisa langsung pilih repo di semua project.",
-                      "Save a GitHub token once (scope: repo, workflow) encrypted with AES-256-GCM to pick repos across all projects."
-                    )
-                  : t(
-                      "Simpan 1x token GitLab (scope: api, read_user, write_repository) terenkripsi AES-256-GCM untuk semua project.",
-                      "Save a GitLab token once (scope: api, read_user, write_repository) encrypted with AES-256-GCM for all projects."
-                    )}
-              </p>
+              <div className="bg-[#FFFFFF] border-[2px] border-[#111111] p-2.5 space-y-1.5 text-[11px]">
+                <div className="font-mono text-[10px] font-bold uppercase text-[#4B4842]">
+                  {isGithub
+                    ? t(
+                        "Permission Wajib untuk Token GitHub",
+                        "Required Permissions for GitHub Token"
+                      )
+                    : t(
+                        "Permission Wajib untuk Token GitLab",
+                        "Required Permissions for GitLab Token"
+                      )}
+                </div>
+                {isGithub ? (
+                  <ul className="space-y-1 text-[#111111] font-medium list-disc pl-4">
+                    <li>
+                      <strong>Classic Token (<code>ghp_...</code>):</strong>{" "}
+                      centang <code className="font-mono font-bold bg-[#FFE500] px-1">repo</code>,{" "}
+                      <code className="font-mono font-bold bg-[#42E695] px-1">workflow</code>,{" "}
+                      <code className="font-mono font-bold bg-[#4CC9F0] px-1">read:user</code>
+                    </li>
+                    <li>
+                      <strong>Fine-Grained Token (<code>github_pat_...</code>):</strong>{" "}
+                      <code className="font-mono font-bold">Contents: Read &amp; Write</code>,{" "}
+                      <code className="font-mono font-bold">Workflows: Read &amp; Write</code>,{" "}
+                      <code className="font-mono font-bold">Actions: Read &amp; Write</code>,{" "}
+                      <code className="font-mono font-bold">Metadata: Read-only</code>
+                    </li>
+                  </ul>
+                ) : (
+                  <ul className="space-y-1 text-[#111111] font-medium list-disc pl-4">
+                    <li>
+                      <strong>Personal / Project Access Token (<code>glpat-...</code>):</strong>{" "}
+                      centang <code className="font-mono font-bold bg-[#FFE500] px-1">api</code>,{" "}
+                      <code className="font-mono font-bold bg-[#42E695] px-1">read_user</code>,{" "}
+                      <code className="font-mono font-bold bg-[#4CC9F0] px-1">write_repository</code>
+                    </li>
+                  </ul>
+                )}
+              </div>
               {!isGithub && (
                 <input
                   required

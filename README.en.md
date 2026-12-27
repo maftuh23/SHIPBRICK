@@ -22,7 +22,11 @@ Self-hosted **Neobrutalist** Mobile CI/CD platform (a **Codemagic** alternative)
   4. Live inspection of auto-generated `.gitlab-ci.yml`, `Fastfile`, `Appfile`, `ExportOptions.plist`, and changelogs.
   5. Sync encrypted secrets to GitLab CI Variables, commit pipeline files, and launch (GitLab CI Live or Simulation Mode).
   6. Real-time Pipeline Monitor via Server-Sent Events (SSE) + `.aab` & `.ipa` artifacts.
-- **AES-256-GCM Encrypted Signing Vault**: All keystores, Play JSON keys, Apple certs/profiles, and GitLab tokens are encrypted at rest.
+- **AES-256-GCM Encrypted Signing Vault**: All keystores, Play JSON keys, Apple certs/profiles, and GitLab/GitHub tokens are encrypted at rest.
+- **Git Plugins — One-Click OAuth for GitHub & GitLab (`/integrations`)**:
+  - **GitHub OAuth / Classic Token (`ghp_...`)**: scopes `repo`, `workflow`, `read:user`
+  - **GitHub Fine-Grained Token (`github_pat_...`)**: `Contents (Read & Write)`, `Workflows (Read & Write)`, `Actions (Read & Write)`, `Metadata (Read-only)`
+  - **GitLab OAuth / Token (`glpat-...`)**: scopes `api`, `read_user`, `write_repository`
 - **Browser Device Lab — Lightweight-RAM Android Emulator (`/emulator`)**:
   - Runs **ReDroid Android 12 ARM64 + `ws-scrcpy`** inside a lightweight **Lima Linux micro-VM** on Apple Silicon macOS (no Android Studio and no host ADB required) with a built-in iframe-safe HTTP+WebSocket stream proxy (`http://localhost:18001`).
   - **Upload & install `.apk` files directly from the browser**.

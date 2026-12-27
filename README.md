@@ -22,7 +22,11 @@ Platform CI/CD mobile self-hosted bergaya **Neobrutalism** (alternatif **Codemag
   4. Inspeksi langsung `.gitlab-ci.yml`, `Fastfile`, `Appfile`, `ExportOptions.plist`, & changelog yang digenerate otomatis.
   5. Sync GitLab CI Variables + Commit file pipeline + Launch (GitLab CI Live atau Simulation Mode).
   6. Live Pipeline Monitor real-time via Server-Sent Events (SSE) + daftar artifact `.aab` & `.ipa`.
-- **Signing Vault Terenkripsi AES-256-GCM**: Semua keystore, service account, sertifikat Apple, dan token GitLab disimpan terenkripsi.
+- **Signing Vault Terenkripsi AES-256-GCM**: Semua keystore, service account, sertifikat Apple, dan token GitLab/GitHub disimpan terenkripsi.
+- **Git Plugins — OAuth 1-Klik untuk GitHub & GitLab (`/integrations`)**:
+  - **GitHub OAuth / Classic Token (`ghp_...`)**: scope `repo`, `workflow`, `read:user`
+  - **GitHub Fine-Grained Token (`github_pat_...`)**: `Contents (Read & Write)`, `Workflows (Read & Write)`, `Actions (Read & Write)`, `Metadata (Read-only)`
+  - **GitLab OAuth / Token (`glpat-...`)**: scope `api`, `read_user`, `write_repository`
 - **Device Lab — Emulator Android RAM Ringan di Browser (`/emulator`)**:
   - Menjalankan **ReDroid Android 12 ARM64 + `ws-scrcpy`** via **Lima micro-VM** di macOS Apple Silicon (tanpa Android Studio dan tanpa install ADB di host) + proxy stream iframe-safe (`http://localhost:18001`).
   - **Upload & Install `.apk` langsung dari browser**.
