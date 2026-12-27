@@ -49,6 +49,7 @@ export interface IosWorkflowConfig {
 }
 
 export type ProjectType = "flutter" | "kotlin" | "java";
+export type GitProviderKind = "github" | "gitlab";
 
 export interface ProjectSummary {
   id: string;
@@ -56,6 +57,8 @@ export interface ProjectSummary {
   slug: string;
   description: string;
   projectType?: ProjectType;
+  gitProvider?: GitProviderKind;
+  gitConnectionId?: string | null;
   flutterVersion: string;
   flutterChannel: string;
   targetPlatforms?: ("android" | "ios")[];
@@ -316,4 +319,39 @@ export interface EmulatorStatus {
     singleAndroidImage: string;
   };
   logs: EmulatorLogEntry[];
+}
+
+export interface GitConnectionItem {
+  id: string;
+  provider: GitProviderKind;
+  host: string;
+  accountUsername: string;
+  accountName: string;
+  avatarUrl: string;
+  tokenHint: string;
+  scopes: string;
+  authMethod: "oauth" | "pat";
+  connectedAt: string;
+  updatedAt: string;
+}
+
+export interface OAuthAppMeta {
+  provider: GitProviderKind;
+  host: string;
+  configured: boolean;
+  source: "database" | "env" | "unconfigured";
+  clientIdPreview: string;
+  callbackUrl: string;
+  createAppUrl: string;
+}
+
+export interface GitRepoItem {
+  id: string;
+  provider: GitProviderKind;
+  name: string;
+  fullName: string;
+  defaultBranch: string;
+  webUrl: string;
+  isPrivate: boolean;
+  updatedAt: string;
 }

@@ -11,6 +11,7 @@ import {
   GitBranch,
   KeyRound,
   Layers,
+  Plug,
   Plus,
   Rocket,
   Sliders,
@@ -28,7 +29,15 @@ import {
   inspectFileList,
   type FlutterProjectInspectionResult,
 } from "@/lib/flutterProjectParser";
-import type { PipelineRun, ProjectSummary, ProjectType } from "@/lib/types";
+import type {
+  GitConnectionItem,
+  GitProviderKind,
+  GitRepoItem,
+  OAuthAppMeta,
+  PipelineRun,
+  ProjectSummary,
+  ProjectType,
+} from "@/lib/types";
 
 const STACK_META: Record<
   ProjectType,
@@ -116,6 +125,8 @@ function createEmptyForm(projectType: ProjectType = "flutter") {
     appleTeamId: "",
     currentVersionName: "1.0.0",
     lastBuildNumber: 1,
+    gitProvider: "gitlab" as GitProviderKind,
+    gitConnectionId: null as string | null,
     gitlabHost: "https://gitlab.com",
     gitlabProjectId: "",
     gitlabDefaultBranch: "main",
@@ -148,6 +159,15 @@ export default function HomePage() {
     useState<FlutterProjectInspectionResult | null>(null);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
   const [form, setForm] = useState(() => createEmptyForm("flutter"));
+
+  // Connected GitHub & GitLab OAuth plugins for 1-click repo picking
+  const [gitConnections, setGitConnections] = useState<GitConnectionItem[]>([]);
+  const [oauthApps, setOauthApps] = useState<{
+    github: OAuthAppMeta;
+    gitlab: OAuthAppMeta;
+  } | null>(null);
+  const [pluginRepos, setPluginRepos] = useState<GitRepoItem[]>([]);
+  const [loadingPluginRepos, setLoadingPluginRepos] = useState(false);
 
   const activeStackMeta = STACK_META[form.projectType];
   const hasAndroidTarget = form.targetPlatforms.includes("android");
@@ -187,9 +207,15 @@ export default function HomePage() {
       } else if (result.androidPackageName && result.iosBundleId) {
         nextTargets = ["android", "ios"];
       }
+      const nextGitProvider = result.detectedGitProvider || prev.gitProvider;
+      const matchingConn = gitConnections.find(
+        (c) => c.provider === nextGitProvider
+      );
       return {
         ...prev,
         projectType: nextType,
+        gitProvider: nextGitProvider,
+        gitConnectionId: matchingConn?.id ?? prev.gitConnectionId,
         name: result.name || prev.name,
         description: result.description || prev.description,
         flutterVersion:
@@ -286,20 +312,53 @@ export default function HomePage() {
     setLoading(true);
     setError(null);
     try {
-      const [projRes, pipeRes, statsRes] = await Promise.all([
+      const [projRes, pipeRes, statsRes, integRes] = await Promise.all([
         api.listProjects(),
         api.listGlobalPipelines(),
         api.stats(),
+        api.listIntegrations().catch(() => null),
       ]);
       setProjects(projRes.projects);
       setRecentPipelines(pipeRes.pipelines);
       setStats(statsRes);
+      if (integRes) {
+        setGitConnections(integRes.connections);
+        setOauthApps(integRes.oauthApps);
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Gagal memuat data Control Center."
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadReposForConnection = async (connectionId: string) => {
+    setLoadingPluginRepos(true);
+    try {
+      const res = await api.listConnectionRepos(connectionId);
+      setPluginRepos(res.repos);
+    } catch {
+      setPluginRepos([]);
+    } finally {
+      setLoadingPluginRepos(false);
+    }
+  };
+
+  const handleSelectGitProvider = (provider: GitProviderKind) => {
+    const conn = gitConnections.find((c) => c.provider === provider) || null;
+    setPluginRepos([]);
+    setForm((prev) => ({
+      ...prev,
+      gitProvider: provider,
+      gitConnectionId: conn?.id ?? null,
+      gitlabHost:
+        conn?.host ||
+        (provider === "github" ? "https://github.com" : "https://gitlab.com"),
+    }));
+    if (conn) {
+      void loadReposForConnection(conn.id);
     }
   };
 
@@ -1264,33 +1323,226 @@ export default function HomePage() {
               </div>
 
               <div className="border-t-[2px] border-[#111111] pt-4 space-y-3">
-                <div className="font-mono text-xs font-bold uppercase text-[#4B4842]">
-                  Integrasi GitLab CI/CD (Opsional — bisa diisi nanti)
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-mono text-xs font-bold uppercase text-[#4B4842]">
+                    {t(
+                      "Integrasi Git Provider — GitHub / GitLab (Opsional)",
+                      "Git Provider Integration — GitHub / GitLab (Optional)"
+                    )}
+                  </div>
+                  <Link
+                    href="/integrations"
+                    className="font-mono text-[11px] font-bold underline inline-flex items-center gap-1 text-[#111111]"
+                  >
+                    <Plug className="w-3 h-3" />
+                    {t("Kelola Git Plugins (OAuth)", "Manage Git Plugins (OAuth)")}
+                  </Link>
                 </div>
+
+                {/* Provider Toggle: GitHub vs GitLab */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      {
+                        key: "github" as const,
+                        label: "GitHub (Actions)",
+                        sub: ".github/workflows/",
+                        bg: "bg-[#111111] text-[#FFFFFF]",
+                      },
+                      {
+                        key: "gitlab" as const,
+                        label: "GitLab (CI/CD)",
+                        sub: ".gitlab-ci.yml",
+                        bg: "bg-[#FF9F1C] text-[#111111]",
+                      },
+                    ] as const
+                  ).map((prov) => {
+                    const selected = form.gitProvider === prov.key;
+                    const hasConn = gitConnections.some(
+                      (c) => c.provider === prov.key
+                    );
+                    return (
+                      <button
+                        key={prov.key}
+                        type="button"
+                        onClick={() => handleSelectGitProvider(prov.key)}
+                        className={`p-2.5 border-[2px] border-[#111111] text-left transition-all ${
+                          selected
+                            ? `${prov.bg} shadow-[3px_3px_0px_#111111]`
+                            : "bg-[#FFFFFF] text-[#111111] hover:bg-[#F1EADC]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-display font-bold text-xs sm:text-sm">
+                            {prov.label}
+                          </span>
+                          {hasConn && (
+                            <span className="border border-[#111111] bg-[#42E695] text-[#111111] px-1.5 py-0.2 font-mono text-[9px] font-bold">
+                              AUTH ✓
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`font-mono text-[10px] font-bold mt-0.5 ${
+                            selected && prov.key === "github"
+                              ? "text-[#D4D4D8]"
+                              : "text-[#4B4842]"
+                          }`}
+                        >
+                          {prov.sub}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Connected OAuth Plugin Banner & Repo Picker OR 1-Click OAuth Connect */}
+                {(() => {
+                  const providerConns = gitConnections.filter(
+                    (c) => c.provider === form.gitProvider
+                  );
+                  const activeConn =
+                    providerConns.find((c) => c.id === form.gitConnectionId) ||
+                    providerConns[0] ||
+                    null;
+                  const oauthReady =
+                    oauthApps?.[form.gitProvider]?.configured ?? false;
+
+                  if (activeConn) {
+                    return (
+                      <div className="border-[2px] border-[#111111] bg-[#42E695]/25 p-3 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-bold flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                            {t("Terhubung via Plugin:", "Connected via Plugin:")}{" "}
+                            @{activeConn.accountUsername} (
+                            {activeConn.authMethod.toUpperCase()})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void loadReposForConnection(activeConn.id)
+                            }
+                            className="brutal-btn bg-[#FFFFFF] px-2.5 py-1 text-[10px] font-bold"
+                          >
+                            {loadingPluginRepos
+                              ? t("Memuat...", "Loading...")
+                              : t("Muat Daftar Repo", "Load Repositories")}
+                          </button>
+                        </div>
+
+                        {pluginRepos.length > 0 && (
+                          <div>
+                            <label className="block font-mono text-[10px] font-bold uppercase mb-1">
+                              {t(
+                                "Pilih Repository Otomatis (Tanpa Token Manual)",
+                                "Pick Repository Automatically (No Manual Token)"
+                              )}
+                            </label>
+                            <select
+                              value={form.gitlabProjectId}
+                              onChange={(e) => {
+                                const chosen = pluginRepos.find(
+                                  (r) => r.fullName === e.target.value
+                                );
+                                if (chosen) {
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    gitConnectionId: activeConn.id,
+                                    gitlabHost: activeConn.host,
+                                    gitlabProjectId: chosen.fullName,
+                                    gitlabDefaultBranch: chosen.defaultBranch,
+                                  }));
+                                }
+                              }}
+                              className="brutal-input w-full px-3 py-1.5 text-xs font-mono font-bold"
+                            >
+                              <option value="">
+                                {t(
+                                  "— Pilih salah satu repository —",
+                                  "— Select a repository —"
+                                )}
+                              </option>
+                              {pluginRepos.map((repo) => (
+                                <option key={repo.id} value={repo.fullName}>
+                                  {repo.fullName} ({repo.defaultBranch})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="border-[2px] border-dashed border-[#111111] bg-[#FFFFFF] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="text-xs font-medium text-[#4B4842]">
+                        {t(
+                          `Ingin konek ${form.gitProvider === "github" ? "GitHub" : "GitLab"} pakai tombol Auth (OAuth) tanpa salin token manual?`,
+                          `Want to connect ${form.gitProvider === "github" ? "GitHub" : "GitLab"} via OAuth button without pasting tokens?`
+                        )}
+                      </div>
+                      {oauthReady ? (
+                        <a
+                          href={`/api/integrations/${form.gitProvider}/oauth/start?returnTo=/`}
+                          className="brutal-btn bg-[#FFE500] px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                        >
+                          <Plug className="w-3.5 h-3.5" />
+                          {t(
+                            `Auth ${form.gitProvider === "github" ? "GitHub" : "GitLab"}`,
+                            `Connect ${form.gitProvider === "github" ? "GitHub" : "GitLab"}`
+                          )}
+                        </a>
+                      ) : (
+                        <Link
+                          href={`/integrations?setup=${form.gitProvider}`}
+                          className="brutal-btn bg-[#D8B4FE] px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                        >
+                          <Plug className="w-3.5 h-3.5" />
+                          {t("Hubungkan via Git Plugins →", "Connect via Git Plugins →")}
+                        </Link>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block font-mono text-xs font-bold uppercase mb-1">
-                      GitLab Host
+                      {form.gitProvider === "github"
+                        ? "GitHub Host"
+                        : "GitLab Host"}
                     </label>
                     <input
                       value={form.gitlabHost}
                       onChange={(e) =>
                         setForm({ ...form, gitlabHost: e.target.value })
                       }
-                      placeholder="https://gitlab.com"
+                      placeholder={
+                        form.gitProvider === "github"
+                          ? "https://github.com"
+                          : "https://gitlab.com"
+                      }
                       className="brutal-input w-full px-3 py-2 text-sm font-mono"
                     />
                   </div>
                   <div>
                     <label className="block font-mono text-xs font-bold uppercase mb-1">
-                      GitLab Project ID / Path
+                      {form.gitProvider === "github"
+                        ? "GitHub Repository (owner/repo)"
+                        : "GitLab Project ID / Path"}
                     </label>
                     <input
                       value={form.gitlabProjectId}
                       onChange={(e) =>
                         setForm({ ...form, gitlabProjectId: e.target.value })
                       }
-                      placeholder="group-anda/flutter-app"
+                      placeholder={
+                        form.gitProvider === "github"
+                          ? "username/my-mobile-app"
+                          : "group-anda/mobile-app"
+                      }
                       className="brutal-input w-full px-3 py-2 text-sm font-mono"
                     />
                   </div>
@@ -1311,7 +1563,15 @@ export default function HomePage() {
                   </div>
                   <div>
                     <label className="block font-mono text-xs font-bold uppercase mb-1">
-                      GitLab Access Token (API scope)
+                      {form.gitProvider === "github"
+                        ? t(
+                            "GitHub Token (Opsional jika sudah OAuth)",
+                            "GitHub Token (Optional if OAuth connected)"
+                          )
+                        : t(
+                            "GitLab Token (Opsional jika sudah OAuth)",
+                            "GitLab Token (Optional if OAuth connected)"
+                          )}
                     </label>
                     <input
                       type="password"
@@ -1319,7 +1579,11 @@ export default function HomePage() {
                       onChange={(e) =>
                         setForm({ ...form, gitlabAccessToken: e.target.value })
                       }
-                      placeholder="glpat-••••••••"
+                      placeholder={
+                        form.gitProvider === "github"
+                          ? "ghp_••••••••"
+                          : "glpat-••••••••"
+                      }
                       className="brutal-input w-full px-3 py-2 text-sm font-mono"
                     />
                   </div>

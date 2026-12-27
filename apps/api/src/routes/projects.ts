@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import {
   envVariables,
+  gitConnections,
   pipelineRuns,
   projects,
   releaseSessions,
@@ -13,6 +14,7 @@ import {
 } from "../db/schema.js";
 import { decryptSecret, encryptSecret, maskSecret } from "../lib/crypto.js";
 import { inspectLocalFlutterProject } from "../lib/flutterInspector.js";
+import { testGitHubConnection } from "../lib/github.js";
 import { testGitLabConnection } from "../lib/gitlab.js";
 
 export const projectsRouter = new Hono();
@@ -141,18 +143,19 @@ export async function evaluateProjectPreflight(
     });
   }
 
-  // GitLab checks
+  // Git Provider checks (GitLab or GitHub)
+  const providerLabel = project.gitProvider === "github" ? "GitHub Actions" : "GitLab CI/CD";
   const gitlabReady = Boolean(
-    project.gitlabProjectId && project.gitlabAccessTokenEnc
+    project.gitlabProjectId && (project.gitlabAccessTokenEnc || project.gitConnectionId)
   );
   checks.push({
     id: "gitlab_repo",
     platform: "gitlab",
-    title: "Koneksi Repository GitLab CI/CD",
+    title: `Koneksi Repository ${providerLabel}`,
     status: project.gitlabConnected ? "pass" : gitlabReady ? "warn" : "warn",
     detail: project.gitlabConnected
       ? `Terhubung ke ${project.gitlabHost}/${project.gitlabProjectId} (branch ${project.gitlabDefaultBranch})`
-      : "Belum terhubung ke GitLab live — tetap bisa menggunakan Simulation Mode atau hubungkan token GitLab untuk publish otomatis.",
+      : `Belum terhubung ke ${providerLabel} live — tetap bisa menggunakan Simulation Mode atau hubungkan akun lewat Git Plugins (OAuth).`,
   });
 
   const androidReady = Boolean(hasPkg && keystore && playJson);
@@ -204,6 +207,8 @@ const projectBaseSchema = z.object({
   appleTeamId: z.string().max(30).optional().default(""),
   currentVersionName: z.string().min(1).max(30).optional().default("1.0.0"),
   lastBuildNumber: z.number().int().min(1).optional().default(1),
+  gitProvider: z.enum(["gitlab", "github"]).optional().default("gitlab"),
+  gitConnectionId: z.string().uuid().nullable().optional(),
   gitlabHost: z.string().url().optional().default("https://gitlab.com"),
   gitlabProjectId: z.string().max(200).optional().default(""),
   gitlabRepoUrl: z.string().max(300).optional().default(""),
@@ -290,14 +295,39 @@ projectsRouter.post(
       slug = `${slug}-${Math.floor(100 + Math.random() * 900)}`;
     }
 
-    const tokenEnc = body.gitlabAccessToken
+    let tokenEnc = body.gitlabAccessToken
       ? encryptSecret(body.gitlabAccessToken)
       : "";
-    const tokenHint = body.gitlabAccessToken
+    let tokenHint = body.gitlabAccessToken
       ? maskSecret(body.gitlabAccessToken)
       : "";
+    let linkedConnectionId: string | null = body.gitConnectionId ?? null;
+    let resolvedHost =
+      body.gitlabHost ||
+      (body.gitProvider === "github"
+        ? "https://github.com"
+        : "https://gitlab.com");
+    let connectedViaPlugin = false;
+
+    if (linkedConnectionId) {
+      const [conn] = await db
+        .select()
+        .from(gitConnections)
+        .where(eq(gitConnections.id, linkedConnectionId));
+      if (conn) {
+        if (!tokenEnc) {
+          tokenEnc = conn.accessTokenEnc;
+          tokenHint = conn.tokenHint || `OAuth @${conn.accountUsername}`;
+        }
+        resolvedHost = conn.host || resolvedHost;
+        connectedViaPlugin = Boolean(body.gitlabProjectId);
+      } else {
+        linkedConnectionId = null;
+      }
+    }
 
     const projectType = body.projectType || "flutter";
+    const gitProvider = body.gitProvider || "gitlab";
     const targetPlatforms = Array.from(new Set(body.targetPlatforms));
     const hasAndroid = targetPlatforms.includes("android");
     const hasIos = targetPlatforms.includes("ios");
@@ -317,16 +347,19 @@ projectsRouter.post(
         appleTeamId: hasIos ? body.appleTeamId.trim() : "",
         currentVersionName: body.currentVersionName,
         lastBuildNumber: body.lastBuildNumber,
-        gitlabHost: body.gitlabHost,
+        gitProvider,
+        gitConnectionId: linkedConnectionId,
+        gitlabHost: resolvedHost,
         gitlabProjectId: body.gitlabProjectId,
         gitlabRepoUrl:
           body.gitlabRepoUrl ||
           (body.gitlabProjectId
-            ? `${body.gitlabHost.replace(/\/+$/, "")}/${body.gitlabProjectId}`
+            ? `${resolvedHost.replace(/\/+$/, "")}/${body.gitlabProjectId}`
             : ""),
         gitlabDefaultBranch: body.gitlabDefaultBranch,
         gitlabAccessTokenEnc: tokenEnc,
         gitlabTokenHint: tokenHint,
+        gitlabConnected: connectedViaPlugin,
         gitlabRunnerTagAndroid: body.gitlabRunnerTagAndroid,
         gitlabRunnerTagIos: body.gitlabRunnerTagIos,
       })
@@ -613,8 +646,10 @@ projectsRouter.get("/:id/preflight", async (c) => {
   return c.json(result);
 });
 
-// POST /api/projects/:id/gitlab/test
+// POST /api/projects/:id/gitlab/test (supports both GitLab & GitHub)
 const testGitLabSchema = z.object({
+  gitProvider: z.enum(["gitlab", "github"]).optional(),
+  gitConnectionId: z.string().uuid().nullable().optional(),
   gitlabHost: z.string().url().optional(),
   gitlabProjectId: z.string().optional(),
   gitlabAccessToken: z.string().optional(),
@@ -629,24 +664,56 @@ projectsRouter.post(
     const [proj] = await db.select().from(projects).where(eq(projects.id, id));
     if (!proj) return c.json({ error: "Project tidak ditemukan" }, 404);
 
-    const host = body.gitlabHost || proj.gitlabHost;
+    const provider = body.gitProvider || proj.gitProvider || "gitlab";
+    const connectionId =
+      body.gitConnectionId !== undefined
+        ? body.gitConnectionId
+        : proj.gitConnectionId;
+
+    let pluginToken = "";
+    let pluginHost = "";
+    if (connectionId) {
+      const [conn] = await db
+        .select()
+        .from(gitConnections)
+        .where(eq(gitConnections.id, connectionId));
+      if (conn) {
+        pluginToken = decryptSecret(conn.accessTokenEnc);
+        pluginHost = conn.host;
+      }
+    }
+
+    const host =
+      body.gitlabHost ||
+      pluginHost ||
+      (provider === "github" ? "https://github.com" : proj.gitlabHost);
     const projectId = body.gitlabProjectId || proj.gitlabProjectId;
     const token =
       body.gitlabAccessToken?.trim() ||
+      pluginToken ||
       (proj.gitlabAccessTokenEnc
         ? decryptSecret(proj.gitlabAccessTokenEnc)
         : "");
 
-    const result = await testGitLabConnection({
-      host,
-      projectId,
-      accessToken: token,
-    });
+    const result =
+      provider === "github"
+        ? await testGitHubConnection({
+            host,
+            repoFullName: projectId,
+            accessToken: token,
+          })
+        : await testGitLabConnection({
+            host,
+            projectId,
+            accessToken: token,
+          });
 
     if (result.ok) {
       await db
         .update(projects)
         .set({
+          gitProvider: provider,
+          gitConnectionId: connectionId ?? null,
           gitlabHost: host,
           gitlabProjectId: projectId,
           gitlabRepoUrl: result.webUrl || proj.gitlabRepoUrl,

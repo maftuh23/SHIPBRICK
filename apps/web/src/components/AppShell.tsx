@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   Menu,
   MonitorSmartphone,
+  Plug,
   Rocket,
   X,
 } from "lucide-react";
@@ -54,6 +55,12 @@ export function AppShell({ children }: AppShellProps) {
       label: t("Device Lab", "Device Lab"),
       icon: MonitorSmartphone,
       active: pathname.startsWith("/emulator"),
+    },
+    {
+      href: "/integrations",
+      label: t("Git Plugins", "Git Plugins"),
+      icon: Plug,
+      active: pathname.startsWith("/integrations"),
     },
     {
       href: "/guide",

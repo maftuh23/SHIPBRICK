@@ -18,6 +18,7 @@ import { signingRouter } from "./routes/signing.js";
 import { releasesRouter } from "./routes/releases.js";
 import { pipelinesRouter } from "./routes/pipelines.js";
 import { emulatorRouter } from "./routes/emulator.js";
+import { integrationsRouter } from "./routes/integrations.js";
 import { startAutoSleepWatcher } from "./lib/emulatorManager.js";
 import {
   startEmulatorStreamProxy,
@@ -81,6 +82,7 @@ app.route("/api/signing", signingRouter);
 app.route("/api/releases", releasesRouter);
 app.route("/api/pipelines", pipelinesRouter);
 app.route("/api/emulator", emulatorRouter);
+app.route("/api/integrations", integrationsRouter);
 
 app.notFound((c) => c.json({ error: "Endpoint tidak ditemukan" }, 404));
 

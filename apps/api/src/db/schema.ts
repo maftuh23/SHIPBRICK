@@ -39,7 +39,12 @@ export const projects = pgTable(
     currentVersionName: text("current_version_name").default("1.0.0").notNull(),
     lastBuildNumber: integer("last_build_number").default(1).notNull(),
 
-    // GitLab Integration
+    // Git Provider Integration (GitLab CI/CD or GitHub Actions)
+    gitProvider: text("git_provider")
+      .$type<"gitlab" | "github">()
+      .default("gitlab")
+      .notNull(),
+    gitConnectionId: uuid("git_connection_id"),
     gitlabHost: text("gitlab_host").default("https://gitlab.com").notNull(),
     gitlabProjectId: text("gitlab_project_id").default("").notNull(), // numeric ID or URL-encoded namespace/repo
     gitlabRepoUrl: text("gitlab_repo_url").default("").notNull(),
@@ -315,4 +320,34 @@ export const pipelineLogs = pgTable("pipeline_logs", {
   level: text("level").default("info").notNull(), // "info" | "cmd" | "success" | "warn" | "error"
   message: text("message").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+// ---------------------------------------------------------------------------
+// 7. Git Provider Plugins & OAuth Connections (GitHub & GitLab)
+// ---------------------------------------------------------------------------
+export type GitProviderKind = "github" | "gitlab";
+
+export const oauthAppConfigs = pgTable("oauth_app_configs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  provider: text("provider").$type<GitProviderKind>().notNull().unique(),
+  host: text("host").notNull(), // https://github.com or https://gitlab.com (or self-hosted)
+  clientId: text("client_id").default("").notNull(),
+  clientSecretEnc: text("client_secret_enc").default("").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const gitConnections = pgTable("git_connections", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  provider: text("provider").$type<GitProviderKind>().notNull(),
+  host: text("host").notNull(),
+  accountUsername: text("account_username").notNull(),
+  accountName: text("account_name").default("").notNull(),
+  avatarUrl: text("avatar_url").default("").notNull(),
+  accessTokenEnc: text("access_token_enc").notNull(),
+  refreshTokenEnc: text("refresh_token_enc").default("").notNull(),
+  tokenHint: text("token_hint").default("").notNull(),
+  scopes: text("scopes").default("").notNull(),
+  authMethod: text("auth_method").default("oauth").notNull(), // "oauth" | "pat"
+  connectedAt: timestamp("connected_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

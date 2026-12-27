@@ -27,6 +27,13 @@ async function proxyRequest(
   const gitlabToken = req.headers.get("x-gitlab-token");
   if (gitlabToken) headers.set("x-gitlab-token", gitlabToken);
 
+  const hostHeader = req.headers.get("host");
+  if (hostHeader) headers.set("x-forwarded-host", hostHeader);
+  headers.set(
+    "x-forwarded-proto",
+    req.nextUrl.protocol.replace(":", "") || "http"
+  );
+
   const method = req.method.toUpperCase();
   const hasBody = !["GET", "HEAD"].includes(method);
 
@@ -36,11 +43,14 @@ async function proxyRequest(
       headers,
       body: hasBody ? await req.arrayBuffer() : undefined,
       cache: "no-store",
+      redirect: "manual",
     });
 
     const resHeaders = new Headers();
     const resContentType = upstreamRes.headers.get("content-type");
     if (resContentType) resHeaders.set("content-type", resContentType);
+    const location = upstreamRes.headers.get("location");
+    if (location) resHeaders.set("location", location);
 
     if (resContentType?.includes("text/event-stream")) {
       resHeaders.set("cache-control", "no-cache, no-transform");

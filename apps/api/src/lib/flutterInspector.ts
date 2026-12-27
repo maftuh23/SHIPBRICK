@@ -6,6 +6,7 @@ export interface FlutterProjectInspectionResult {
   folderName: string;
   isFlutterProject: boolean;
   detectedProjectType?: "flutter" | "kotlin" | "java";
+  detectedGitProvider?: "gitlab" | "github";
   name?: string;
   description?: string;
   flutterVersion?: string;
@@ -286,6 +287,7 @@ function parseGitInfo(
   gitConfig?: string,
   gitHead?: string
 ): {
+  gitProvider?: "gitlab" | "github";
   gitlabHost?: string;
   gitlabProjectId?: string;
   defaultBranch?: string;
@@ -316,7 +318,7 @@ function parseGitInfo(
   let host: string | undefined;
   let repoPath: string | undefined;
 
-  // SSH format: git@gitlab.com:group/repo.git
+  // SSH format: git@github.com:owner/repo.git or git@gitlab.com:group/repo.git
   const scpMatch = rawUrl.match(/^[^@]+@([^:/]+):(.+?)(?:\.git)?$/);
   if (scpMatch) {
     host = `https://${scpMatch[1]}`;
@@ -338,16 +340,22 @@ function parseGitInfo(
 
   if (host && repoPath) {
     const lowerHost = host.toLowerCase();
-    if (
-      lowerHost.includes("github.com") ||
-      lowerHost.includes("bitbucket.org")
-    ) {
+    if (lowerHost.includes("github.com")) {
+      return {
+        gitProvider: "github",
+        gitlabHost: host,
+        gitlabProjectId: repoPath,
+        defaultBranch,
+      };
+    }
+    if (lowerHost.includes("bitbucket.org")) {
       return {
         defaultBranch,
         nonGitlabRemote: `${host}/${repoPath}`,
       };
     }
     return {
+      gitProvider: "gitlab",
       gitlabHost: host,
       gitlabProjectId: repoPath,
       defaultBranch,
@@ -532,11 +540,15 @@ export function parseFlutterProjectFiles(
   }
 
   const gitInfo = parseGitInfo(files.gitConfig, files.gitHead);
-  if (gitInfo.gitlabProjectId) detectedFields.push("GitLab Remote");
+  if (gitInfo.gitlabProjectId) {
+    detectedFields.push(
+      gitInfo.gitProvider === "github" ? "GitHub Remote" : "GitLab Remote"
+    );
+  }
   if (gitInfo.defaultBranch) detectedFields.push(`Branch ${gitInfo.defaultBranch}`);
   if (gitInfo.nonGitlabRemote) {
     warnings.push(
-      `Remote git mengarah ke ${gitInfo.nonGitlabRemote} (bukan GitLab), sehingga field GitLab tidak diisi otomatis.`
+      `Remote git mengarah ke ${gitInfo.nonGitlabRemote} (belum didukung otomatis).`
     );
   }
 
@@ -544,6 +556,7 @@ export function parseFlutterProjectFiles(
     folderName: files.folderName,
     isFlutterProject,
     detectedProjectType,
+    detectedGitProvider: gitInfo.gitProvider,
     name,
     description,
     flutterVersion,

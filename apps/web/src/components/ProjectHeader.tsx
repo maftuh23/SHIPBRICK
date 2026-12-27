@@ -140,9 +140,13 @@ export function ProjectHeader({ project }: ProjectHeaderProps) {
                   : "bg-[#F1EADC]"
               }`}
             >
-              {project.gitlabConnected
-                ? t("GITLAB: TERHUBUNG", "GITLAB: CONNECTED")
-                : t("GITLAB: MODE LOKAL / SIMULASI", "GITLAB: LOCAL / SIMULATION")}
+              {project.gitProvider === "github"
+                ? project.gitlabConnected
+                  ? t("GITHUB: TERHUBUNG", "GITHUB: CONNECTED")
+                  : t("GITHUB: MODE LOKAL / SIMULASI", "GITHUB: LOCAL / SIMULATION")
+                : project.gitlabConnected
+                  ? t("GITLAB: TERHUBUNG", "GITLAB: CONNECTED")
+                  : t("GITLAB: MODE LOKAL / SIMULASI", "GITLAB: LOCAL / SIMULATION")}
             </span>
             {!pathname.startsWith(`${base}/publish`) && (
               <Link

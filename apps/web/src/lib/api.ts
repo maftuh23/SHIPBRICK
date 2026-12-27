@@ -4,6 +4,10 @@ import type {
   EmulatorStatus,
   EnvVariableItem,
   GeneratedFile,
+  GitConnectionItem,
+  GitProviderKind,
+  GitRepoItem,
+  OAuthAppMeta,
   PipelineLogRow,
   PipelineRun,
   PreflightReport,
@@ -68,6 +72,8 @@ export const api = {
     appleTeamId?: string;
     currentVersionName: string;
     lastBuildNumber: number;
+    gitProvider?: GitProviderKind;
+    gitConnectionId?: string | null;
     gitlabHost?: string;
     gitlabProjectId?: string;
     gitlabDefaultBranch?: string;
@@ -97,6 +103,8 @@ export const api = {
   testGitLab: (
     projectId: string,
     payload: {
+      gitProvider?: GitProviderKind;
+      gitConnectionId?: string | null;
       gitlabHost?: string;
       gitlabProjectId?: string;
       gitlabAccessToken?: string;
@@ -319,4 +327,48 @@ export const api = {
     }
     return data;
   },
+
+  // Git Provider Plugins & OAuth (GitHub & GitLab)
+  listIntegrations: () =>
+    apiFetch<{
+      connections: GitConnectionItem[];
+      oauthApps: {
+        github: OAuthAppMeta;
+        gitlab: OAuthAppMeta;
+      };
+    }>("/api/integrations"),
+
+  saveOAuthAppConfig: (
+    provider: GitProviderKind,
+    payload: { host?: string; clientId: string; clientSecret: string }
+  ) =>
+    apiFetch<{ ok: boolean; provider: GitProviderKind; host: string }>(
+      `/api/integrations/${provider}/oauth-config`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  connectGitToken: (
+    provider: GitProviderKind,
+    payload: { host?: string; accessToken: string }
+  ) =>
+    apiFetch<{ connection: GitConnectionItem }>(
+      `/api/integrations/${provider}/connect-token`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  listConnectionRepos: (connectionId: string) =>
+    apiFetch<{ repos: GitRepoItem[] }>(
+      `/api/integrations/${connectionId}/repos`
+    ),
+
+  deleteConnection: (connectionId: string) =>
+    apiFetch<{ deleted: boolean }>(`/api/integrations/${connectionId}`, {
+      method: "DELETE",
+    }),
 };

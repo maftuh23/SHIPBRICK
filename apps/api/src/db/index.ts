@@ -39,6 +39,8 @@ export async function initializeDatabase(): Promise<void> {
         apple_team_id TEXT NOT NULL DEFAULT '',
         current_version_name TEXT NOT NULL DEFAULT '1.0.0',
         last_build_number INTEGER NOT NULL DEFAULT 1,
+        git_provider TEXT NOT NULL DEFAULT 'gitlab',
+        git_connection_id UUID,
         gitlab_host TEXT NOT NULL DEFAULT 'https://gitlab.com',
         gitlab_project_id TEXT NOT NULL DEFAULT '',
         gitlab_repo_url TEXT NOT NULL DEFAULT '',
@@ -148,11 +150,42 @@ export async function initializeDatabase(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS oauth_app_configs (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        provider TEXT NOT NULL UNIQUE,
+        host TEXT NOT NULL,
+        client_id TEXT NOT NULL DEFAULT '',
+        client_secret_enc TEXT NOT NULL DEFAULT '',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS git_connections (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        provider TEXT NOT NULL,
+        host TEXT NOT NULL,
+        account_username TEXT NOT NULL,
+        account_name TEXT NOT NULL DEFAULT '',
+        avatar_url TEXT NOT NULL DEFAULT '',
+        access_token_enc TEXT NOT NULL,
+        refresh_token_enc TEXT NOT NULL DEFAULT '',
+        token_hint TEXT NOT NULL DEFAULT '',
+        scopes TEXT NOT NULL DEFAULT '',
+        auth_method TEXT NOT NULL DEFAULT 'oauth',
+        connected_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       ALTER TABLE projects
         ADD COLUMN IF NOT EXISTS target_platforms JSONB NOT NULL DEFAULT '["android","ios"]'::jsonb;
 
       ALTER TABLE projects
         ADD COLUMN IF NOT EXISTS project_type TEXT NOT NULL DEFAULT 'flutter';
+
+      ALTER TABLE projects
+        ADD COLUMN IF NOT EXISTS git_provider TEXT NOT NULL DEFAULT 'gitlab';
+
+      ALTER TABLE projects
+        ADD COLUMN IF NOT EXISTS git_connection_id UUID;
 
       CREATE INDEX IF NOT EXISTS idx_workflows_project ON workflows(project_id);
       CREATE INDEX IF NOT EXISTS idx_credentials_project ON signing_credentials(project_id);
